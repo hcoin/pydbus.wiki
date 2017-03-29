@@ -10,4 +10,4 @@ First time users, start with Goal, Rationale and Use Cases
 
 To use a ready-to-go translation to access a pydbus partner, read "Basic PyDbus Usage"
 
-To write a translation specification for a dbus path, read ""
+To write a translation specification for a dbus path, start with "Introduction to Translations"
