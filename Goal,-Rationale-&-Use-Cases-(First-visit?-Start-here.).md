@@ -51,7 +51,7 @@ I offer these extensions are the natural 'next steps' needed.
 Personal Note: This software and documentation amounts to my 'thank you' to the open source community after years of use and a few other contributions.  I suspect many of you, having made use of open source code or programs, feel almost as if you've met the authors somewhere in person.   I hope that happens in 'the real world' someday for us.
 
 
-By [www.linkedin.com/in/harrygcoin](Harry G. Coin),
+By [https://www.linkedin.com/in/harrygcoin](Harry G. Coin),
 Copyright Quiet Fountain LLC,
 Initial version complete: March 29, 2017.
 Document License Terms: GPL.
