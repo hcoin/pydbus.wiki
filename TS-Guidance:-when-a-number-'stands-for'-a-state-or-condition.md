@@ -1,9 +1,33 @@
-        Now: On to the specific translation capabilities
+# Guidance:     { \<dbus int-like item\> : \<what that item means in python\> }  or
+#               { \<what that item means in python\> : \<dbus int-like item\> }
+
+## Typical Use: dealing with integers that are not used as numbers, but to express a certain state or condition, or as a collection of related booleans each a different power of 2 in the same int, and similar.
+
+Translation Dictionary Example:
+
+`SimplePath = { 'KeyNameForLocation' : { 'property' :  `
+    `{ 0 : "at a store" },`
+    `{ 1 : "in my office" },`
+    `{ 2 : "at the airport" },`
+    `{ 3 : "at home" } }}`
+
+`from pydbus.bus import SystemBus`
+`bus=SystemBus() `
+`mydbuspathobject=bus.get('my.dbus.path',translation_spec=SimplePath) `
+`assertEqual(mydbuspathobject.KeyNameForLocation,'in my office')`
+
+
+Python user writes:
+
+mydbuspathobject.KeyForLocation = 'at a store'
+
+D-Bus service assigned to object mydbuspath with introspection string 'i' in argument position 0 sees:
+
+
+
+   Now: On to the specific translation capabilities
         
-        Let's start with the most often used one, dealing with 
-        integers that are not used as numbers, but to express a certain state
-        or condition, or as a collection of related booleans as different
-        powers of 2 and similar.
+        Let's start with the most often used one, 
         
         In the case each value of integer 'stands for' a meaning described
         in a string, create the dictionary this way if specifying what should
