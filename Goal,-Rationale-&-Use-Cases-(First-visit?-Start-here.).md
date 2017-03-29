@@ -3,17 +3,17 @@ The original PyDBus author, Linus Lewandowski, wrote this package's aim as a sen
 Such a package for the D-Bus system, (which passes structured messages including the message's format between  entirely independent processes to provide well described services), would include the ability to: 
 
 * name arguments in methods and signals as well as 'C style' position sensitive argument lists, 
-* exchange typical standard library and other class instances as such, that is: not forcing each user to write custom code to pick out and reformat attributes into the data format, argument position order the messaging system understands. i.e:
+* exchange typical standard library and other class instances as such, that is: not forcing each user to write custom code to pick out and reformat attributes into the data format, argument position order the messaging system understands. i.e for an object 'myobject' that has attributes this, that and whatnot:
 
-      YourDBusPath.dbus_key_like_assess_and_update(<instance of a standard class>)
+
+      YourDBusPath.dbus_key_update_this_that_using_whatnot(myobject)
 
       not
 
-      return_args = YourDBusPath.dbus_key_like_assess_and_update(helper(instance.this),
-                                       instance.that.byteswap(),str(instance.whatnot))   
-      instance.this = str(return_args[0])  
-      instance.that = return_args[1].byteswap()  
-      instance.whatnot = int(yreturn_args[2])  
+      return_args = YourDBusPath.dbus_key_update_this_that_using_whatnot(helper(myobject.this),
+                                       myobject.that.byteswap(),str(myobject.whatnot))   
+      myobject.this = str(return_args[0])  
+      myobject.that = return_args[1].byteswap()  
 `
 * create a means for D-Bus service publishers / python porters to specify once then distribute to everyone everything necessary to bring D-Bus published services to 'pythonic' standards,
 * offer default values for missing named arguments,
