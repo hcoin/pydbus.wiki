@@ -1,29 +1,38 @@
-The original pydbus author wrote the aim best:  _Pydbus aims to make DBus 'fully pythonic'_.  That is:
+The original pydbus author, Linus Lewandowski, wrote this package's aim as a sentiment:  _Pydbus aims to make [D-Bus](https://www.freedesktop.org/wiki/Software/dbus/) ['fully pythonic'](https://www.python.org/dev/peps/pep-0020)_.  
 
->###  'Fully Pythonic' -  A capability offered to python users that appears to be implemented as if it was written from the ground up as a python program.
+Such a package for the D-Bus system, (which passes structured messages including the message's format between  entirely independent processes to provide well described services), would include the ability to: 
 
-Any 'Fully Pythonic' DBus package would include the ability to: 
-* name arguments in methods and signals as well as use position sensitive argument lists, 
-* pass standard python library class instances as such, that is: not forcing each user to write custom code to separate several attributes of a single instance to / from this or that argument position,
-* create a means for dbus service publishers / python porters to specify once then distribute to everyone everything necessary to convert standard pythonic standards and practices to/from dbus specific formats,
+* name arguments in methods and signals as well as 'C style' position sensitive argument lists, 
+* exchange typical standard library and other class instances as such, that is: not forcing each user to write custom code to pick out and reformat attributes into the data format, argument position order the messaging system understands. i.e:
+
+      xx.assess_and_update(<instance of a standard class>)
+
+      not
+
+      yy = xx.assess_and_update(helper(instance.this),instance.that.byteswap(),str(instance.whatnot))   
+      instance.this = str(yy[0])  
+      instance.that = yy[1].byteswap()  
+      instance.whatnot = int(yy[2])  
+`
+* create a means for dbus service publishers / python porters to specify once then distribute to everyone everything necessary to bring D-Bus published services to 'pythonic' standards,
 * offer default values for missing named arguments,
 * build in 'future proofing' to existing code: so only changes to the translation spec are necessary to allow code for future or older versions of either the python or dbus side to work with available python/dbus code,
 * provide a means to add version information to methods/signals so python users can write more maintainable code,
-* hide non-python / dbus-specific machinery for all python users like:
+* remove the need for python users to manage distracting, non-pythonic, dbus-specific machinery like:
     1. whether an integer is packed big or little end first, signed or not, number of bits,
     1. whether a floating point number is double or single precision, 
     1. whether a dbus server is expecting a single character string to be sent as a char or a byte or a string,
-    1. managing the formatting of arguments to those dbus methods that accept argument formats that can vary from call to call (dbus 'variants' in python-to-dbus introspection strings),
-    1. dbus services requiring integers not to keep track of amounts but to represent a state or condition instead of the name for it (e.g. 1 instead of 'red', 2 instead of 'blue'.)
+    1. managing the formatting of arguments to those dbus methods that allow argument variability from call to call (dbus 'variants' in python-to-dbus introspection strings),
+    1. dbus services using integers not to keep track of amounts but to represent a state or condition instead of the name for it (e.g. 1 instead of 'red', 2 instead of 'blue'.)
     1. dbus services using individual bits in one integer as a collection of related boolean 'flags' (e.g. & 1 fan on, & 2 heat on, & 4 light on, &7==0 all off)
-    1. dbus services that use a few bits here and there in a larger integer as little integers representing list indexes, while using other bits as boolean flags, and others as mini-integers. ( e.g.: 0x1 fan up, 0x2 fan middle, 0x3 fan down, 0x4 light on, bits 0x8,0x16,0x32 as vent angle 0 to 7)  These formats are common in hardware device registers.
-* write functions/methods handled by DBus just as in python: that accept a single class instance as an argument, and within the function can reference some of the attributes, ignore others, update some, and even add new ones. 
+    1. dbus services that use a few bits here and there in a larger integer as little integers representing list indexes, while using other bits as boolean flags, and others as mini-integers. ( e.g.: 0x1 fan up, 0x2 fan middle, 0x3 fan down, 0x4 light on, bits 0x8,0x10,0x20 as vent angle 0 to 7)  These formats are common in hardware device registers.
 
-While this version of pydbus does do those things, earlier versions did not.  The impressive feature in the original package was to do all the 'plumbing' necessary to connect python attributes and methods to dbus properties and methods/signals, and control and data flow on to, and off of the dbus-- but pretty much stopping at the boundaries of the almost, but not quite 'pythonic', dbus generic capabilities common to all server specifications.  This version builds on that base.
+
+While this version of pydbus does do those things, earlier versions did not.  The impressive feature in the original package gave a hint this was possible: to do all the 'plumbing' necessary to connect python attributes and methods to dbus properties and methods/signals, and hide the details of control and data flow on to, and off of the dbus.  The original package pretty much stopped at the boundaries of D-Bus capabilities common to all server specifications, including D-Bus design gaps which forces 'low level' D-Bus byte-fiddling into higher level code.
 
 ***
 
-The original, excellent, version of pydbus was so to speak 'pythonic' for a particular subset of python/dbus server capability.  Those whose services are of the following sort need understand only the base pydbus documentation to proceed:
+The original, excellent, version of pydbus was, so to speak 'pythonic', for a particular subset of python/dbus server capabilities.  If your need is met by the roster below, you need understand only the base pydbus documentation to proceed:
 
 * Dbus services expressed as properties that accept/return a format fixed not at call time but when programming.
 * Signals and methods that use only positional arguments.
