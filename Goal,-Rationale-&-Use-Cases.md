@@ -36,8 +36,7 @@ I offer these extentions are the natrual 'next steps' needed.
 
 ## The three levels of PyDBus users
 
-1. Most users: Those who want to make use of already finished, fully pythonic, D-Bus capabilities.  There are two basic steps: Reading through the translation guidance file for the desired D-Bus service to see examples, then get started.  From here, go to [Basic PyDbus Usage](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage)  The project begins with reading through the pydbus translation specification in the file whose name is the D-Bus service in the PyDBus translations sub folder.  This will either be documented and readable enough to be complete for that service, or it may be very minimally documented, noting only those details needed to understand the typical D-Bus server specifications from a PyDBus standpoint.  From there, read "Basic PyDBus Usage" and that should be enough to succeed.
-If your need is met by the roster below, you need understand only the base PyDBus documentation to proceed:
+1. Most users: Those who want to make use of already finished, fully pythonic, D-Bus capabilities.  There are two basic steps: Reading through the translation guidance file for the desired D-Bus service to see examples, then get started.  From here, go to [Basic PyDbus Usage](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage) 
 
 1. Translation spec writers: If there is no translation specification available for the D-Bus path of interest, kindly read through the documentation in this wiki, starting with "Basic PyDBus Usage", moving on to "Introduction to Translation Specifications".  Scan the example specifications in the translation sub-folder.  Your spec can be tested by passing it directly to the routines at bus access setup time, or put in the translations folder under the D-Bus path name (with _ instead of .).  Translation spec writers would find little benefit from reading the source code.
 
