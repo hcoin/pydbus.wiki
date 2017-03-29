@@ -10,7 +10,7 @@ in the same position to the python routine.
 If { "_all_arguments" : True } appears,
 translation guidance spec [0] would be passed [arg0, arg1] and introspection string (uu).
 The result returned is always a list, whatever the length, it is unpacked and
-sent on to Python.
+sent on to Python.  Similarly to D-Bus. See below.
   
 
 ## Discussion:
@@ -46,8 +46,7 @@ Instead of that shortcoming, in these occasions use the guidance pair
 
 which changes argument processing as follows:
 
-### Case - Information flowing from D-Bus, to Python ( arguments returned by methods, sent
-by signals for D-Bus service clients and reading properties):
+### Case - Information flowing from D-Bus, to Python ( arguments returned by methods, sent by signals for D-Bus service clients and reading properties):
  
 The very first translation
 routine will not deal with the first argument position, the second the next and
@@ -65,8 +64,7 @@ the first return argument instead with a list of all of them.  Useful if one des
 many D-Bus values as a single property being read by a python caller.
 
         
-### Case - Information flowing from Python, to D-Bus ( arguments to methods, sent
-to properties for D-Bus service client):
+### Case - Information flowing from Python, to D-Bus ( arguments to methods, sent to properties for D-Bus service client):
 
 All the arguments coming from Python are combined into one list passed as one argument
 to the first translation specification.  If there is no match function there to separate
