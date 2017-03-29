@@ -8,6 +8,6 @@ the user need know nothing further about how the dbus delivers capability.
 
 First time users, start with [Goal, Rationale and Use Cases](https://github.com/hcoin/pydbus/wiki/Goal,-Rationale-&-Use-Cases)
 
-To use a ready-to-go translation to access a pydbus partner, read "Basic PyDbus Usage"
+To use a ready-to-go translation to access a pydbus partner, read [Basic PyDBus Usage](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage)
 
 To write a translation specification for a dbus path, start with [Introduction To Translation Specifications](https://github.com/hcoin/pydbus/wiki/Introduction-to-Translation-Specifications)
