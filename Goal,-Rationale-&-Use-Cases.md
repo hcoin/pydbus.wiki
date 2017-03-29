@@ -1,6 +1,6 @@
-The original pydbus author wrote the aim best:  _Pydbus aims to make dbus 'fully pythonic'_.  That is:
+The original pydbus author wrote the aim best:  _Pydbus aims to make DBus 'fully pythonic'_.  That is:
 
-> 'Fully Pythonic' -  A capability offered to python users that appears to be implemented as if it was written from the ground up as a python program.
+>###  'Fully Pythonic' -  A capability offered to python users that appears to be implemented as if it was written from the ground up as a python program.
 
 Any 'Fully Pythonic' DBus package would include the ability to: 
 * name arguments as well as positional in methods and signals, 
@@ -46,8 +46,13 @@ By now it is plain the key to this capability for each dbus server is the python
 
 ## The three levels of pydbus users
 
-1. Most users: Those who want to make use of already finished capability, should first read through the translation specification (in the pydbus translations sub folder in a file with the dbus path as the name), which should be documented enough and readable enough to comprehend the entire python interface to the desired dbus path.  It may be the translation specification is very minimally documented, noting only those details different than the base package. Such partial specifications should give guidance as to how to understand typical dbus server specifications from a pydbus standpoint.
+1. Most users: Those who want to make use of already finished capability, should first read through the translation specification (in the pydbus translations sub folder in a file with the dbus path as the name), which should be documented enough and readable enough to comprehend the entire python interface to the desired dbus path.  It may be the translation specification is very minimally documented, noting only those details different than the base package. Such partial specifications should give guidance as to how to understand typical dbus server specifications from a pydbus standpoint.  From there, read "Basic PyDBus Usage" and that should be enough to succeed.
 
-1. Translation spec writers: If there is no translation specification available for the dbus path of interest, kindly read through the documentation in this wiki, scan the example specifications to write one.  It can be tested by passing it directly to the routines at bus access setup time, or put in the translations folder under the dbus path name (with _ instead of .).
+1. Translation spec writers: If there is no translation specification available for the dbus path of interest, kindly read through the documentation in this wiki, starting with "Basic PyDBus Usage", moving on to "Introduction to Translation Specifications".  Scan the example specifications in the translation sub-folder.  Your spec can be tested by passing it directly to the routines at bus access setup time, or put in the translations folder under the dbus path name (with _ instead of .).  Translation spec writers would find little benefit from reading the source code.
 
-1. Maintainers: The pydbus source code operates so 'down in the engine room' there is little in it of interest to anyone but maintainers.
+1. Maintainers: The pydbus source code operates so 'down in the engine room' there is little in it of interest to anyone but maintainers.  I think most readers would find understanding it would generate deep insight into python's more unique capabilities.
+
+By Harry G. Coin,
+Copyright Quiet Fountain LLC,
+March, 2017.
+Document License Terms: GPL 
