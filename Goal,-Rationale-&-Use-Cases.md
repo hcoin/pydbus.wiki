@@ -17,9 +17,9 @@ Any 'Fully Pythonic' DBus package would include the ability to:
     1. dbus services requiring integers not to keep track of amounts but to represent a state or condition instead of the name for it (e.g. 1 instead of 'red', 2 instead of 'blue'.)
     1. dbus services using individual bits in one integer as a collection of related boolean 'flags' (e.g. & 1 fan on, & 2 heat on, & 4 light on, &7==0 all off)
     1. dbus services that use a few bits here and there in a larger integer as little integers representing list indexes, while using other bits as boolean flags, and others as mini-integers. ( e.g.: 0x1 fan up, 0x2 fan middle, 0x3 fan down, 0x4 light on, bits 0x8,0x16,0x32 as vent angle 0 to 7)  These formats are common in hardware device registers.
-* write functions/methods that accept a single class instance as an argument, and within the function can reference some of the attributes, ignore others, update some, and even add new ones. 
+* write functions/methods handled by DBus just as in python: that accept a single class instance as an argument, and within the function can reference some of the attributes, ignore others, update some, and even add new ones. 
 
-While this version of pydbus does do those things, earlier versions did not.  The impressive feature in the original package was to do all the 'plumbing' necessary to connect python control and data flow on to, and off of the dbus, pretty much stopping at the boundaries of the almost, but not quite 'pythonic', dbus generic capabilities common to all server specifications.  This version builds on that base.
+While this version of pydbus does do those things, earlier versions did not.  The impressive feature in the original package was to do all the 'plumbing' necessary to connect python attributes and methods to dbus properties and methods/signals, and control and data flow on to, and off of the dbus-- but pretty much stopping at the boundaries of the almost, but not quite 'pythonic', dbus generic capabilities common to all server specifications.  This version builds on that base.
 
 ***
 
