@@ -7,10 +7,10 @@ Any 'Pythonic' package would include:
 * passing standard python library class instances as such, not forcing users to separate attributes to / from multiple argument positions,
 * default values for arguments,
 * managing dbus machinery like:
-* * whether an integer is packed big or little end first, signed or not, number of bits,
-* * whether a floating point number is double or single precision, 
-* * whether a dbus server is expecting a single character string to be sent as a char or a byte or a string,
-* * managing calls to services accepting formats that vary per use,
+** whether an integer is packed big or little end first, signed or not, number of bits,
+** whether a floating point number is double or single precision, 
+** whether a dbus server is expecting a single character string to be sent as a char or a byte or a string,
+** managing calls to services accepting formats that vary per use,
 * Creating a means for dbus service publishers also to specify and distribute details necessary for a standard pythonic
 
 
