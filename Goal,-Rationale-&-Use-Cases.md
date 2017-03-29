@@ -3,7 +3,7 @@ The original pydbus author wrote the aim best:  _Pydbus aims to make DBus 'fully
 >###  'Fully Pythonic' -  A capability offered to python users that appears to be implemented as if it was written from the ground up as a python program.
 
 Any 'Fully Pythonic' DBus package would include the ability to: 
-* name arguments as well as positional in methods and signals, 
+* name arguments in methods and signals as well as use position sensitive argument lists, 
 * pass standard python library class instances as such, that is: not forcing each user to write custom code to separate several attributes of a single instance to / from this or that argument position,
 * create a means for dbus service publishers / python porters to specify once then distribute to everyone everything necessary to convert standard pythonic standards and practices to/from dbus specific formats,
 * offer default values for missing named arguments,
