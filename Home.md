@@ -3,7 +3,7 @@ Welcome to the pydbus wiki!
 tl,dr: When using PyDbus, if you enable a dictionary for a dbus path that describes anything special about it, all the dbus-specific issues
 are invisibly managed so well it's very hard to tell the difference between a
 python method, property or signal written from the ground up in python vs. one
-handled by a partner over the dbus. Given a well written translation spec,
+handled by a partner over the dbus. Given a well written translation spec, often distributed freely in the pydbus translations directory for widely used packages, 
 the user need know nothing further about how the dbus delivers capability.
 
 PyDBus without translation enabled does expose DBus properties, methods and signals as python class attributes and methods, but requires comprehension of DBus 'machinery' and cumbersome one-of glue functions to mutate arguments from native python usages to and from DBus needs, except for the most basic DBus services. 
