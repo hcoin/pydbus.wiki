@@ -23,29 +23,31 @@ While this version of pydbus does do those things, earlier versions did not.  Th
 
 ***
 
-The original, excellent, version of pydbus was so to speak 'pythonic' for a particular subset of python/dbus server capability.  Those whose services are of this sort need understand only the base pydbus documentation to proceed:
+The original, excellent, version of pydbus was so to speak 'pythonic' for a particular subset of python/dbus server capability.  Those whose services are of the following sort need understand only the base pydbus documentation to proceed:
 
 * Dbus services expressed as properties that accept/return a format fixed not at call time but when programming.
 * Signals and methods that use only positional arguments.
-* Only make calls to dbus methods or set dbus properties that do not permit variant arguments (arguments whose format is specified at call time)
+* Only make calls to dbus methods or publish signals that do not permit variant arguments (arguments whose format is specified at call time)
 * Do not use tuples or lists with strings describing a state or condition but instead integers causing the user to maintain information about what each 'means'.
 * Do not use separately named attributes for related boolean flags, smaller integers, but instead expect the user to manage the correct bits within a larger integer.
 * Do not use classes that represent within one instance more than one argument to or from a dbus server.
 * Uses only arguments that can be expressed as basic python tuples, dicts, lists, string, ints, booleans and doubles.
+* Accept writing 'one of' code necessary to convert a collection of dbus-formatted arguments to/from python classes.
 
 
 ***
 
-The pydbus package works precisely as before if:
+In order to enable 'fully pythonic' capabilities:
 
-1. The dbus service as specified is already 'fully pythonic enough'.  Services composed of built-in type properties, positional arguments that wouldn't benefit by defaults or being named, etc.
-1. Pythonic translation is not enabled at runtime when specifying the dbus path of interest.
-1. There is no standard or user provided python translation specification for the dbus path of interest.
+1. Enable the 'pythonic translation' at runtime when specifying the dbus path of interest.
+1. Use a standard translation for the dbus path already published in the pydbus translation sub-directory, or use a translation spec provided by the user when setting up access to the dbus path.  (Feel free to submit translation specs for widely published dbus services for inclusion!)
 
-Otherwise:
+By now it is plain the key to this capability for each dbus server is the python translation guidance used by pydbus. Summarizing this: The translation spec aims to provide enough expressive power no add-on functions need be provided in most cases to describe how to deliver a fully pythonic dbus interface. When the dbus information is too complex, the spec provides means to pass to user functions some or all python arguments to dbus (or dbus arguments to python) to yield desired results.
 
-This pydbus offers dbus service publishers the ability to write a one-time, dbus path specific, pydbus translation dictionary, optionally made available to all, containing all the data and support functions necessary to fully integrate DBus capability as if native python code in the first place.
+## The three levels of pydbus users
 
-The translation specification can be written in a way readable enough so a user can learn how to use an entire dbus server specification.  Or, it can contain just the minimum necessary to manage the details that need it.  In that case the user must rely on the dbus server's specification as a base then check the translation specification for any amendments.
+1. Most users: Those who want to make use of already finished capability, should first read through the translation specification (in the pydbus translations sub folder in a file with the dbus path as the name), which should be documented enough and readable enough to comprehend the entire python interface to the desired dbus path.  It may be the translation specification is very minimally documented, noting only those details different than the base package. Such partial specifications should give guidance as to how to understand typical dbus server specifications from a pydbus standpoint.
 
-With 
+1. Translation spec writers: If there is no translation specification available for the dbus path of interest, kindly read through the documentation in this wiki, scan the example specifications to write one.  It can be tested by passing it directly to the routines at bus access setup time, or put in the translations folder under the dbus path name (with _ instead of .).
+
+1. Maintainers: The pydbus source code operates so 'down in the engine room' there is little in it of interest to anyone but maintainers.
