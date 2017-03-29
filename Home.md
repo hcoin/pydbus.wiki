@@ -1,3 +1,5 @@
+--This Wiki is a draft under active pre-release revision as of March 2017--
+
 Welcome to the pydbus wiki!
 
 tl,dr: When using PyDbus, if you enable a dictionary for a dbus path that describes anything special about it, all the dbus-specific issues
