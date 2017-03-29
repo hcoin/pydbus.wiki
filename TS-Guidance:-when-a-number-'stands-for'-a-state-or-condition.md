@@ -1,12 +1,18 @@
-## Guidance:     { \<dbus int-like item\> : \<what that item means in python\> }
-## If Optional:  { '_from_python_to_dbus' : True }
-## Then:         { \<what that item means in python\> : \<dbus int-like item\> }
-##
-## Optional:     { '_replace_unknowns' : (\<string if int missing\>,\<number if string missing \>) } 
-## Convenience: Can use the same guidance dict whether data flow is from or to DBus.
-## Convenience: Python to dbus only: If a python arg is an int, pass it as is, no lookup.
-## Convenience: w/o _replace_unknowns: missed dbus lookup yields 'UNKNOWN_0x\<hex number\>'
-## Convenience: String "UNKNOWN_0x\<hex number\>" always sends <hex number> to dbus.
+# Guidance: \<number on DBus side\> is \<string on python side\>
+### Implemented by per argument guidance dictionary entries:     
+{ \<dbus int-like item\> : \<what that item means in python\> }  
+If Optional:  { '_from_python_to_dbus' : True }  
+Then:         { \<what that item means in python\> : \<dbus int-like item\> }  
+
+Optional:     { '_replace_unknowns' : (\<string if int missing\>,\<number if string missing \>) }  
+
+Convenience: Can use the same guidance dict whether data flow is from or to DBus.  
+
+Convenience: Python to dbus only: If a python arg is an int, pass it as is, no lookup.  
+
+Convenience: w/o _replace_unknowns: missed dbus lookup yields 'UNKNOWN_0x\<hex number\>'  
+Convenience: String "UNKNOWN_0x\<hex number\>" always sends \<hex number\> to dbus.  
+
 ### Typical Use: Integers when not used as amounts, but to 'stand for a state' or 'express a condition'.
 
 Also when an int is used as a collection of related booleans packed into an integer when at most one can be set, each a different power of 2 to avoid conflict.
@@ -21,10 +27,13 @@ Translation Dictionary Example:
 
 `from pydbus.bus import SystemBus`  
 `bus = SystemBus() `  
-`mydbuspathobject = bus.get('my.dbus.path', translation_spec = SimplePath ) `  
-`assertEqual( mydbuspathobject.KeyNameForLocation, 'in my office' )`  
 
-`mydbuspathobject = bus.get( 'my.dbus.path' ) #old way`  
+`#New Way`  
+`mydbuspathobject = bus.get('my.dbus.path', translation_spec = SimplePath ) `  
+`mydbuspathobject.KeyNameForLocation= 'in my office'`  
+`assertEqual( mydbuspathobject.KeyNameForLocation, 'in my office' )`  
+`#Old Way`  
+`mydbuspathobject = bus.get( 'my.dbus.path' )`  
 `assertEqual( mydbuspathobject.KeyNameForLocation, 17 )`  
 
 
