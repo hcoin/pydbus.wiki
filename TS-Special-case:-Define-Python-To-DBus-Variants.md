@@ -1,8 +1,8 @@
-# Guidance Item: { '_variant_expansion' : <vinfo> [,<vinfo>]* } 
+# Guidance Item: { '_variant_expansion' : \<vinfo\> [,\<vinfo\>]* } 
 
 Where  
-<vinfo> ::  <guidance>[/<guidance>]*  and  
-<guidance>:: 'an introspection string with no variants'
+\<vinfo\> ::  \<guidance\>[/\<guidance\>]*  and  
+\<guidance\>:: 'an introspection string with no variants'
 
 
 ## Typical Use: Specify all possible argument formats to accept for a 'v' in an introspection string when going from Python to DBus 
@@ -68,91 +68,80 @@ structure is chosen.  If none match, an error is thrown.
 per argument guidance entities.  The shorthand guidance forms mentioned before that
 in this document will throw an exception.
         
-1. The very first top level dictionary in any introspection string
-with a 'v' SHOULD have a key,value entry. For each direction and
-type of call, the _variant_expansion value(s) are built into
-one list, then applied to the overall introspection string.  It's
+1. The very first top level dictionary translating an argument that includes
+an introspection string
+with a 'v' SHOULD have something like a { "_variant_expansion" : 'this/that/theother','what to do with next v', etc }.
+Before argument processing begins, the overall expansion is built by extending the list.  
+So, It's
 up to you whether to include everything in the _variant_expansion
-key/value pair in arg[0], or how to interpret each 'v' in the
-argument position it otherwise specifies.
+key/value pair in arg[0], or spread it out over arguments.  For code re-use it's probably best
+to include a string in the associated argument with a v.
 
 
 However it gets built,
-the whole directive to understand any v in the entire 
+the whole "_variant_expansion" directive to understand any v in the passed in 
 introspection string is applied against the entire string
 before any argument processing occurs.
 
-By 'application', is meant the particular arguments in each position that
-would naturally encounter a 'v' in the introspection string will be tried
-against the guidance options for that 'vinfo', in order.  The first one
-that processes the supplied per-call arguments without error is used.
+Detail: By 'applied against the passed introspection string', 
+is meant the translation guidance for an argument is no longer
+passed just a 'v', but (say for two legal ways to parse a v):
 
-           
-How to understand a 'v' when going from python to dbus
-in an introspection string is defined this way:
-        
-        {'_variant_expansion' : "<vinfo> [,<vinfo>]* } 
+'v:\<guidance\>/\<guidance\>:' 
 
-each <vinfo> expands as
-defined below to describe what should be done with the first v from the
-left, the second v (if any) in the introspection string, third, etc.
-        
-<vinfo> expands to  <guidance>[/<guidance>]* where <guidance> is an
-introspection string that actually describes what the recipient expects
-to see within the variant in question. With no v. These routines will
-create a variant in the spot the introspection string calls for, then
-fill it according to the guidance given in the string above.
          
-If there is no _variant_expansion key, all the v's will
-be replaced with v::  if there are not enough vinfos
-        to match all the v's in the string, the remaining will
-        be replaced with v::.
+If there is no _variant_expansion key, or not enough to match 
+all the v's demanded in the introspection string for the call, the
+v will be replaced in the translation specification v:: and pydbus
+will take it's best reasonable guess how to fill the variant from
+the arguments provided.
+
+Note that v:...: is treated as a single introspection string unit, like u or s.
+The unmodified introspection string is retained
+for all uses outside these routines.)
         
-        These routines treat the modified v:<vinfo>:  as a unit as though it was
-        just the v in the instrospection string arguments passed to these
-        translation routines. (The unmodified introspection string is retained
-        for all uses outside these routines.)
+Note: If the arguments are to be managed by function calls using {
+'_match_to_function' : True } then it is up to that function to manage
+all the parsing possibilities and details. Nothing further in this section applies,
+however the introspection string passed to the external function will
+be the modified v:: one for its use.
+
+### Further examples:
         
-        3) If the arguments are to be managed by function calls using {
-        '_match_to_function' : True } then it is up to that function to manage
-        the possibilities and details. Nothing further in this section applies,
-        however the introspection string passed to the external function will
-        be the modified v:: one.
+The explanation below uses phrases like 'a{sv}' is parsed as as a{su}'.
+While that is so, the actual data passed to dbus does not pass a 'u', it
+passes a variant that contains a 'u'
         
-        The explanation below uses phrases like 'a{sv}' is parsed as as a{su}'.
-        While that is so, the actual data passed to dbus does not pass a 'u', it
-        passes a variant that contains a 'u'
+All this is so because without guidance, a python list with 
+two integers would be by default packed as ai, when it is
+completely possible the recipient is expected au and rejects
+the ai (e.g. the network manager parsing a network address/prefix
+combo).
         
-        All this is so because without guidance, a python list with 
-        two integers would be by default packed as ai, when it is
-        completely possible the recipient is expected au and rejects
-        the ai (e.g. the network manager parsing a network address/prefix
-        combo).
+So the string {'_variant_expansion' : "u/s,s/(i)"}
+applied against the introspection provided string "ava{sv}' would be
+broken into two argument calls: av and then a{sv}.
+This would attempt to parse the first argument with information
+av:u/s: first as an au, and if that failed, an as. In either
+case the result would be an array of variants with only the content
+differing.
         
-        So the string {'_variant_expansion' : "u/s,s/(i)"}
-        applied against the introspection provided string "ava{sv}' would be
-        broken into two argument calls: av and then a{sv}.
-        This would attempt to parse the first argument with infomation
-        av:u/s: first as an au, and if that failed, an as. In either
-        case the result would be an array of variants with only the content
-        differing.
-        
-        The second would be parsed first as a{ss} and if that failed a{s(i)},
-        again with the ..s or ..(i) would actually be packed as a variant
-        containing an s or a variant containing a tuple holding ints.
+The second would be parsed first as a{ss} and if that failed a{s(i)},
+again with the ..s or ..(i) would actually be packed as a variant
+containing an s or a variant containing a tuple holding ints.
         
         
-        If there is the '_variant_expansion' key, and the value is anything other than 
-        a string, or is v:: the system will attempt a default parsing. Lists become
-        arrays, tuples are tuples, dictionaries are arrays of dictionary entries,
-        strings of any length, including single characters, are strings, floating
-        points are doubles and ints are unsigned 32 bit values, boolean is bool,
-        and None argument elements are parsed as 0, false, '' etc.
+If there is the '_variant_expansion' key, and the value is anything other than 
+a string, or is v:: the system will attempt a default parsing. Lists become
+arrays, tuples are tuples, dictionaries are arrays of dictionary entries,
+strings of any length, including single characters, are strings, floating
+points are doubles and ints are unsigned 32 bit values, boolean is bool,
+and None argument elements are parsed as 0, false, '' etc.
         
-        If this parsing is acceptable, just include
-        {'_variant_expansion' : None }
+If this parsing is acceptable, just include
+{'_variant_expansion' : None }
         
-        If a <vinfo> is empty, e.g. ',i' the first variant would
-        get the default parsing above (functions would see v::),
-        the second would parse a signed integer and convert it
-        to variants contining an int.
+If a \<vinfo\> is empty, e.g. ',i' the first variant would
+get the default parsing above (functions would see v::),
+the second would parse a signed integer and convert it
+to variants containing an int.
