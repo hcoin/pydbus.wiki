@@ -1078,40 +1078,7 @@ argument_naming:
             etc.  To see the full list, look in the translations directory in the pybus
             folder. 
             
-    -------------------------------------------------------------------------------------------
-    Special Cases.  Buckle Up.
-    ------------------------------------------------------------------------------------------
-Special_cases:
-            
-
-    -------------------------------------------------------------------------------------        
-    
-   
-    ---------------------------------------------------------------
-    Special Case 3:
-
-        { '_forced_replacement' : <whatever> }
-        
-        A convenience instead of having to write match_to_function methods that
-        simply ignore the arguments and return a constant.
-
-        From python to dbus, <whatever> replaces the value supplied at call
-        time. If more sophistication is required, use the _match_to_function
-        facility.
-        
-        From dbus to python, ignore the dbus value returned and replace it with
-        <whatever> to the python caller.
-        
-        Handy for occasions argument positions hold per-run constants. Version
-        numbers, hostname strings, system property or capability, etc. With this,
-        the user only need bother with actually possibly varying arguments.
-        
-        The system will correctly handle None or False as an argument.
-        If present the variable will be replaced with None or False.
-         
-
-
-    ----------------------------------------------------------            
+          
             
      Fully implemented translation specs for well known dbus interfaces
      renders the dbus 'fully pythonic'-- meaning anything that's a class
