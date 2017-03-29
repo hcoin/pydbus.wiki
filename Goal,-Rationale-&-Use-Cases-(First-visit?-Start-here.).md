@@ -9,7 +9,8 @@ Such a package for the D-Bus system, (which passes structured messages including
 
       not
 
-      return_args = YourDBusPath.dbus_key_like_assess_and_update(helper(instance.this),instance.that.byteswap(),str(instance.whatnot))   
+      return_args = YourDBusPath.dbus_key_like_assess_and_update(helper(instance.this),
+                                       instance.that.byteswap(),str(instance.whatnot))   
       instance.this = str(return_args[0])  
       instance.that = return_args[1].byteswap()  
       instance.whatnot = int(yreturn_args[2])  
