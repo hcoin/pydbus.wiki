@@ -28,11 +28,11 @@ Such a package for the D-Bus system, (which passes structured messages including
     1. dbus services that use a few bits here and there in a larger integer as little integers representing list indexes, while using other bits as boolean flags, and others as mini-integers. ( e.g.: 0x1 fan up, 0x2 fan middle, 0x3 fan down, 0x4 light on, bits 0x8,0x10,0x20 as vent angle 0 to 7)  These formats are common in hardware device registers.
 
 
-While this version of pydbus does do those things, earlier versions did not.  The impressive feature in the original package gave a hint this was possible: to do all the 'plumbing' necessary to connect python attributes and methods to dbus properties and methods/signals, and hide the details of control and data flow on to, and off of the dbus.  The original package pretty much stopped at the boundaries of D-Bus capabilities common to all server specifications, including D-Bus design gaps which forces 'low level' D-Bus byte-fiddling into higher level code.
+While this version of pydbus does do those things, earlier versions did not.  The original package gave a hint it was possible: to do all the 'plumbing' necessary to make remote service provided processing seem no different than using a typical python package. The original package did connect python attributes and methods to dbus properties and methods/signals, and hid the details of control and data flow on to, and off of the dbus.  The original package pretty much stopped at the boundaries of D-Bus capabilities common to all server specifications, including D-Bus design gaps which forced 'low level' very 'un-pythonic' D-Bus byte-fiddling into higher level code (e.g. calling methods that expect variant formatted arguments).
 
 ***
 
-The original, excellent, version of pydbus was, so to speak 'pythonic', for a particular subset of python/dbus server capabilities.  If your need is met by the roster below, you need understand only the base pydbus documentation to proceed:
+If your need is met by the roster below, you need understand only the base pydbus documentation to proceed:
 
 * Dbus services expressed as properties that accept/return a format fixed not at call time but when programming.
 * Signals and methods that use only positional arguments.
