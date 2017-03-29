@@ -2,14 +2,14 @@ The original pydbus author wrote the aim best:  _Pydbus aims to make dbus 'fully
 
 > 'Fully Pythonic' -  A capability offered to python users that appears to be implemented as if it was written from the ground up as a python program.
 
-Any 'Fully Pythonic' DBus package would include: 
-* named arguments as well as positional in methods and signals, 
-* passing standard python library class instances as such, that is: not forcing each user to write custom code to separate several attributes of a single instance to / from this or that argument position,
-* creating a means for dbus service publishers / python porters to specify once then distribute to everyone everything necessary to convert standard pythonic standards and practices to/from dbus specific formats,
-* default values for arguments,
-* building in 'future proofing' to existing code: so only changes to the translation spec are necessary to allow code for future or older versions of either the python or dbus side to work with available python/dbus code,
-* providing a means to add version information to methods/signals so python users can write more maintainable code,
-* hiding dbus-specific machinery for all python users like:
+Any 'Fully Pythonic' DBus package would include the ability to: 
+* name arguments as well as positional in methods and signals, 
+* pass standard python library class instances as such, that is: not forcing each user to write custom code to separate several attributes of a single instance to / from this or that argument position,
+* create a means for dbus service publishers / python porters to specify once then distribute to everyone everything necessary to convert standard pythonic standards and practices to/from dbus specific formats,
+* offer default values for missing named arguments,
+* build in 'future proofing' to existing code: so only changes to the translation spec are necessary to allow code for future or older versions of either the python or dbus side to work with available python/dbus code,
+* provide a means to add version information to methods/signals so python users can write more maintainable code,
+* hide non-python / dbus-specific machinery for all python users like:
     1. whether an integer is packed big or little end first, signed or not, number of bits,
     1. whether a floating point number is double or single precision, 
     1. whether a dbus server is expecting a single character string to be sent as a char or a byte or a string,
@@ -17,14 +17,35 @@ Any 'Fully Pythonic' DBus package would include:
     1. dbus services requiring integers not to keep track of amounts but to represent a state or condition instead of the name for it (e.g. 1 instead of 'red', 2 instead of 'blue'.)
     1. dbus services using individual bits in one integer as a collection of related boolean 'flags' (e.g. & 1 fan on, & 2 heat on, & 4 light on, &7==0 all off)
     1. dbus services that use a few bits here and there in a larger integer as little integers representing list indexes, while using other bits as boolean flags, and others as mini-integers. ( e.g.: 0x1 fan up, 0x2 fan middle, 0x3 fan down, 0x4 light on, bits 0x8,0x16,0x32 as vent angle 0 to 7)  These formats are common in hardware device registers.
+* write functions/methods that accept a single class instance as an argument, and within the function can reference some of the attributes, ignore others, update some, and even add new ones. 
 
-    
+While this version of pydbus does do those things, earlier versions did not.  The impressive feature in the original package was to do all the 'plumbing' necessary to connect python control and data flow on to, and off of the dbus, pretty much stopping at the boundaries of the almost, but not quite 'pythonic', dbus generic capabilities common to all server specifications.  This version builds on that base.
+
+***
+
+The original, excellent, version of pydbus was so to speak 'pythonic' for a particular subset of python/dbus server capability.  Those whose services are of this sort need understand only the base pydbus documentation to proceed:
+
+* Dbus services expressed as properties that accept/return a format fixed not at call time but when programming.
+* Signals and methods that use only positional arguments.
+* Only make calls to dbus methods or set dbus properties that do not permit variant arguments (arguments whose format is specified at call time)
+* Do not use tuples or lists with strings describing a state or condition but instead integers causing the user to maintain information about what each 'means'.
+* Do not use separately named attributes for related boolean flags, smaller integers, but instead expect the user to manage the correct bits within a larger integer.
+* Do not use classes that represent within one instance more than one argument to or from a dbus server.
+* Uses only arguments that can be expressed as basic python tuples, dicts, lists, string, ints, booleans and doubles.
 
 
+***
 
-Pydbus, with no translation specification in effect, is already 'fully pythonic' for a particular subset of dbus capabilties.  The subset is:
+The pydbus package works precisely as before if:
 
+1. The dbus service as specified is already 'fully pythonic enough'.  Services composed of built-in type properties, positional arguments that wouldn't benefit by defaults or being named, etc.
+1. Pythonic translation is not enabled at runtime when specifying the dbus path of interest.
+1. There is no standard or user provided python translation specification for the dbus path of interest.
 
-As pydbus now offers dbus service publishers the ability to write a one-time, dbus path specific pydbus translation dictionary available to all: only users who care to look will be able to tell whether methods, properties or signals were satisfied by ordinary local python code, or provided via dbus facilities.
+Otherwise:
 
+This pydbus offers dbus service publishers the ability to write a one-time, dbus path specific, pydbus translation dictionary, optionally made available to all, containing all the data and support functions necessary to fully integrate DBus capability as if native python code in the first place.
 
+The translation specification can be written in a way readable enough so a user can learn how to use an entire dbus server specification.  Or, it can contain just the minimum necessary to manage the details that need it.  In that case the user must rely on the dbus server's specification as a base then check the translation specification for any amendments.
+
+With 
