@@ -38,20 +38,20 @@ I offer these extentions are the natrual 'next steps' needed.
 
 1. Most users: Those who want to make use of already finished, fully pythonic, D-Bus capabilities.  There are two basic steps: Reading through the translation guidance file for the desired D-Bus service to see examples, then get started.  From here, go to [Basic PyDbus Usage](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage) 
 
-1. Translation spec writers: If there is no translation specification available for the D-Bus path of interest, kindly read through the documentation in this wiki, starting with "Basic PyDBus Usage", moving on to "Introduction to Translation Specifications".  Scan the example specifications in the translation sub-folder.  Your spec can be tested by passing it directly to the routines at bus access setup time, or put in the translations folder under the D-Bus path name (with _ instead of .).  Translation spec writers would find little benefit from reading the source code.
+1. Translation spec writers: If there is no translation specification available for the D-Bus path/service of interest, in most cases it is straightforward to write one (then please add it to the translations folder so everyone can use it).   First read through a few translation specifications and use examples to get familiar with the look and feel.  Then kindly read through the documentation in this wiki, starting with [Introduction to Translation Specifications](https://github.com/hcoin/pydbus/wiki/Introduction-to-Translation-Specifications).  Your spec can be tested by passing it directly at bus access setup time.  When finished, put a copy of it in the translations folder under the D-Bus path name (with _ instead of .).  If the D-Bus service your spec completes (from a python perspective) is widely offered, consider sending your spec for general distribution.
 
-1. Maintainers: The PyDBus source code operates so 'down in the engine room' there is little in it of interest to anyone but maintainers.  I think most readers would find understanding it would generate deep insight into python's more unique capabilities.
-
-
+1. Maintainers:  Translation spec writers would find little benefit from reading the source code. The PyDBus source code operates so 'down in the engine room' there is little in it of interest to anyone but maintainers.  Although I think most readers would find taking the time to understand it would generate deep insight into the capabilities that make python so popular.
 
 
 ***
 
 
-By now it is plain the key to this capability for each D-Bus server is the python translation guidance used by PyDBus. Summarizing this: The translation spec aims to provide enough expressive power no add-on functions need be provided in most cases to describe how to deliver a fully pythonic D-Bus interface. When the D-Bus information is too complex, the spec provides means to pass to user functions some or all python arguments to D-Bus (or D-Bus arguments to python) to yield desired results.
+By now it should be plain the key to this capability for each D-Bus server is the python translation guidance used by PyDBus. Summarizing this: The translation spec aims to provide enough expressive power so that no add-on functions are needed in most cases to describe how to deliver a fully pythonic D-Bus interface. When the D-Bus information is too complex, the spec provides a concise means to pass to user functions some or all python arguments to D-Bus (or D-Bus arguments to python) to yield desired results.
 
 
 By Harry G. Coin,
 Copyright Quiet Fountain LLC,
-March, 2017.
-Document License Terms: GPL 
+Initial version complete: March 29, 2017.
+Document License Terms: GPL.
+Software License Terms: Lesser GPL.
+License details are in the project ReadMe file.
