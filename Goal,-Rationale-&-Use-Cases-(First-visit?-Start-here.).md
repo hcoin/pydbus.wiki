@@ -5,14 +5,14 @@ Such a package for the D-Bus system, (which passes structured messages including
 * name arguments in methods and signals as well as 'C style' position sensitive argument lists, 
 * exchange typical standard library and other class instances as such, that is: not forcing each user to write custom code to pick out and reformat attributes into the data format, argument position order the messaging system understands. i.e:
 
-      xx.assess_and_update(<instance of a standard class>)
+      YourDBusPath.dbus_key_like_assess_and_update(<instance of a standard class>)
 
       not
 
-      yy = xx.assess_and_update(helper(instance.this),instance.that.byteswap(),str(instance.whatnot))   
-      instance.this = str(yy[0])  
-      instance.that = yy[1].byteswap()  
-      instance.whatnot = int(yy[2])  
+      return_args = YourDBusPath.dbus_key_like_assess_and_update(helper(instance.this),instance.that.byteswap(),str(instance.whatnot))   
+      instance.this = str(return_args[0])  
+      instance.that = return_args[1].byteswap()  
+      instance.whatnot = int(yreturn_args[2])  
 `
 * create a means for D-Bus service publishers / python porters to specify once then distribute to everyone everything necessary to bring D-Bus published services to 'pythonic' standards,
 * offer default values for missing named arguments,
