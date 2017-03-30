@@ -81,7 +81,7 @@ either one can be used whether going to or from dbus. This the same as the syste
 * Python to Dbus: If the tuple ('the name of your catch-all variable', x) appears, dbusvalue |= x.
 * NOTE: From Dbus to python: ONLY IF an #everything_else pair appears THEN: if the computed mini-int 'index' is out of range, has no label in the list, do not throw an exception but include those bits here.
 
-Note: Everything above this line *does* obey the {  _from_python_to_dbus : \<True/False\> } setting, ( if False, { \<dbus value\> , \<python value\> }, if True, { \<python value\> , \<dbus value\> }, just as does the system that matches a whole integer to a label.  However, the directives below are always as written.
+Note: Everything above this line *does* obey the {  '_from_python_to_dbus' : \<True/False\> } setting, ( if False, { \<dbus value\> , \<python value\> }, if True, { \<python value\> , \<dbus value\> }, just as does the system that matches a whole integer to a label.  However, the directives below are always as written.
 
 
 ### DBus to Python result formats and Special Options:
