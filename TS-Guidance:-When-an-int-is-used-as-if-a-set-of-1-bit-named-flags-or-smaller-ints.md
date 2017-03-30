@@ -22,7 +22,7 @@ No matter the format requested when processing from dbus to python, all of these
 
 The DBus value sent is the result of 'oring' together the results of matching the arguments above to the guidance defined below.
 
-Python to Dbus: Always accepts (label,value) tuples in the list. Ordinary string values in the list are actually processed as if the tuple ('label',True).  If python-to-dbus argument is a dictionary, the keys are the labels and the values the result. 
+### Associating Bit(s) and smaller int(s) inside a larger int with Label(s)
 
 
 Below are the various ways to associate the state of one or more bits with python strings or as if independent, smaller, integers.  They can be used in any combination unless stated otherwise.
@@ -31,7 +31,17 @@ Convenience Note: These guidance pairs defined below obeys the
 
 {  _from_python_to_dbus : \<True/False\> } 
 
-Specification setting.  ( If False, the default, the format is as below: { \<dbus value\> , \<python value\> }. if True, the order is reversed in the spec, { \,<python value\> , \<dbus value\> }, either one can be used whether going to or from dbus. This is the same as does the system described elsewhere that matches a whole integer to a label.   Sometimes it makes for easier reading to put the python value on the left, and the dbus equivalent on the right.
+Specification setting.  ( If False, the default, the format is as below: 
+
+{ \<dbus value\> , \<python value\> }. 
+
+If True, the order is reversed in the spec, 
+
+{ \,<python value\> , \<dbus value\> }, 
+
+either one can be used whether going to or from dbus. This the same as the system described elsewhere that matches a whole integer to a label.   Sometimes it makes for easier reading to put the python value on the left, and the dbus equivalent on the right.
+
+###Specifics:
 
 { \<number\> , 'label' }  
 * From dbus: if (number & dbusvalue) == number, add 'label' to the list of matches.
