@@ -22,7 +22,7 @@ No matter the format requested when processing from dbus to python, all of these
 
 The DBus value sent is the result of 'oring' together the results of matching the arguments above to the guidance defined below.
 
-### Associating Label(s) with bit(s) and smaller int(s) inside a larger int
+### Labeling bit(s) and smaller int(s) within an int argument
 
 
 Below are the various ways to associate the state of one or more bits with python strings or as if independent, smaller, integers.  They can be used in any combination unless stated otherwise.
@@ -41,7 +41,7 @@ If True, the order is reversed in the spec,
 
 either one can be used whether going to or from dbus. This the same as the system described elsewhere that matches a whole integer to a label.   Sometimes it makes for easier reading to put the python value on the left, and the dbus equivalent on the right.
 
-###Specifics:
+### Specifics:
 
 { \<number\> , 'label' }  
 * From dbus: if (number & dbusvalue) == number, add 'label' to the list of matches.
