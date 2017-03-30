@@ -113,7 +113,7 @@ These have meaning for dbus to python traffic only, usually return values from m
 * As above for a list, but every return value that would have looked like (\<entry\>,\<entry\>, (label:True), \<entry\>) becomes becomes (\<entry\>,\<entry\>, label, \<entry\>) 
 
 { "_arg_format" : 'single' }
-* Require the result to be just one label/value pair or throw an exception.  Return the value.
+* Require the result to be just one label/value pair or throw an exception.  Return the value.  The default for properties.
 
 { "_arg_format" : 'prettydict' } 
 * For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'dict'
