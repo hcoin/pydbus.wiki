@@ -152,8 +152,8 @@ a bit near the most significant end is
 'true-> display full range, false-> display idle range', and the
 bottom two bits 'speed, 0..3'. A reasonable map would be
 
-"'off','ground idle','flight idle', 'approach idle',
-'max climb thrust', 'max continuous thrust','military thrust'"
+'off','ground idle','flight idle', 'approach idle',
+'max climb thrust', 'max continuous thrust','military thrust'
 
 skipping over lots of bits in between to do with related topics or often
 just marked 'reserved'.  This facility aims to let the translation
@@ -166,7 +166,7 @@ all away from the python user's to-do list.
    
 Whereas in the last section we had:
 
-{ <a number> : 'what the number means string' }
+{ \<a number\> : 'what the number means string' }
 
 and, if 
 
@@ -174,7 +174,7 @@ and, if
 
 is there, then the same thing looks like:
 
-{ 'what the number means string' : <a number> }
+{ 'what the number means string' : \<a number\> }
         
 But if
 
@@ -207,7 +207,7 @@ was meant to be understood as its own number between 0 and 3?
 Or, the 6th bit when the 10th bit is 'on' means this or that,
 and when the 10th bit is off means some other two things.
             
-Slightly more complex: '2 or more bits on <--> this variable name'
+Slightly more complex: '2 or more bits on \<--\> this variable name'
 
 { 0x5 , 'what to call the 0 and 2 bit when both are on' }
 
@@ -300,7 +300,7 @@ for on. Or four different names to express two bits. One only.
 
 A:
 
-{ <some bit or bits> : "#Result as 0 based integer" }
+{ \<some bit or bits\> : "#Result as 0 based integer" }
             
 We see often in hardware device i/o control registers, some of the
 bits 'stand for' this or that condition, but a couple here or there
@@ -337,7 +337,7 @@ When going from dbus to python, any bit that is not mentioned
 anywhere else in the dictionary will mask the to python variable and
 the result returned as the value for this key.  
 
-Note: a { ( <these must be 0>, <these must be 1>) , "Here's the name for that" } entry
+Note: a { ( \<these must be 0\>, \<these must be 1\>) , "Here's the name for that" } entry
 removes all both the 0 and 1 bits mentioned above from the
 'everything else' bin: EXCEPT { (-1,0), "all off name" } which does
 not affect the 'everything else' variable content. 
@@ -409,6 +409,8 @@ When passing arguments to dbus from python, almost all formats are accepted. But
 with so many possibilities, what can I expect the dbus to return in these situations?
         
 The default to-python argument format is a dictionary that: 
+
+{ "_arg_format" : 'dict' }
         
 'Just the True things':
     
@@ -420,7 +422,7 @@ The default to-python argument format is a dictionary that:
  even if the value is 0.
         
  will always have a {'variable_name' : True } entry for exactly one
- of the names in a list given to coorrespond 1 <--> 1 to a mini-integer.
+ of the names in a list given to coorrespond 1 \<--\> 1 to a mini-integer.
         
  That's the default.  It is possible to change that.
     
@@ -432,31 +434,48 @@ The default to-python argument format is a dictionary that:
         
  'I want a list with possible tuple pairs for mini-integers':
         
- If in the guidance the pair { "_return_as_list" : True } appears, a
- tuple or list, even if there is only one thing in it, or possibly
- nothing in it will be returned. Mini-integers appear as tuples
- within the list ( variablename : mini-int value )
-        
- 'I know there's only ever going to be exactly one match, either 
- exactly one mini int, or zero or one variable matches. I
- don't want a container.  I just want to be able to set
- and read a property of this sort using the variable name
- and let this thing figure out what bit to fiddle it in.
-        
- If { _return_as_list : 'single' } appears, the list above is computed,
- and if it has length 1 the [0] value is returned, if length 0 -> None,
- otherwise an exception is thrown. Very useful for those situations where
- it is certain that at most one bit in the field is to be on. In this
- case, if no bits are on, 'None' is returned to python from dbus.  In this
- case the name associated with a mini-ints used as a number 
- will be included iff the number is !0.
-        
-'I want the shortest possible non-dictionary result, it's all for
-pretty printing and I don't want to show containers of one thing':
+{ "_arg_format" : 'list' }
 
-If { _return_as_list : 'shortest' }
+If the above appears, a
+tuple or list, even if there is only one thing in it, or possibly
+nothing in it will be returned. Mini-integers appear as tuples
+within the list ( variablename , mini-int value )
+
+        
+'I know there's only ever going to be exactly one match, either 
+exactly one mini int, or zero or one variable matches. I
+don't want a container.  I just want to be able to set
+and read a property of this sort using the variable name
+and let this thing figure out what bit to fiddle it in.
+        
+{ "_arg_format" : 'single' }
+
+If the above appears, the list above is computed,
+and if it has length 1 the [0] value is returned, if length 0 -> None,
+otherwise an exception is thrown. Very useful for those situations where
+it is certain that at most one bit in the field is to be on. In this
+case, if no bits are on, 'None' is returned to python from dbus.  In this
+case the name associated with a mini-ints used as a number 
+will be included iff the number is !0.
+        
+
+If {'_arg_format' : 'shortest' }
     
 Then if _return_as_list : 'single' throws an exception, 
 return_as_list = True is used.
-            
-This is the end of the { '_is_bitfield' : True } section.
+
+
+{ "_arg_format" : 'shortlist' }
+
+Then as above for a list, but every return value that would have looked like (\<entry\>,\<entry\>, (label:True), \<entry\>) becomes becomes (\<entry\>,\<entry\>, label, \<entry\>) 
+
+
+'I want the shortest possible non-dictionary result, it's all for
+pretty printing and I don't want to show containers of one thing':
+
+{ "_arg_format" : 'prettydict' } 
+For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'dict'
+                                        
+{ "_arg_format" : 'prettylist' } 
+For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'shortlist'
+    
