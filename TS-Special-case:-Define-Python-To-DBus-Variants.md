@@ -6,7 +6,7 @@
 
 ## Typical Use: Specify all possible argument formats to accept for a 'v' in an introspection string when going from Python to DBus 
     
-### Discussion: There exists a very bothersome meaning asymmetry in the dbus architecture.
+### Discussion: There exists a bothersome meaning asymmetry in the dbus architecture.
         
 It arises when going from python to dbus when the dbus introspection
 string contains a 'v' (meaning GLib Variant). Variant is pretty close to
