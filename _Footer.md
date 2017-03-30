@@ -1,1 +1,1 @@
-test foot
+Copyright Quiet Fountain LLC. Document License Terms: GPL. Software License Terms: Lesser GPL. License details may be found in the project ReadMe file.
