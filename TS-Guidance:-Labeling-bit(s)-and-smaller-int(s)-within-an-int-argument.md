@@ -104,7 +104,7 @@ These have meaning for dbus to python traffic only, usually return values from m
 
 
 { "_arg_format" : 'dict' }
-* The default for method return and signal arguments. Dbus results are returned as a single dictionary to python. Keys are labels, True or mini-int result is the value.  True/match labels and mini-ints are always included.  See '_show_all_names' above for more control over what is and isn't included.
+* The default. Dbus results are returned as a single dictionary to python. Keys are labels, True or mini-int result is the value.  True/match labels and mini-ints are always included.  See '_show_all_names' above for more control over what is and isn't included.
 
 { "_arg_format" : 'list' }
 * Same as above in all respects, except a list of two value lists for what would have been a { key : value } pair.  The first element the key, the second the value.The python results from dbus are, by default, returned as a dictionary[label]=dbusvalue pairs.
@@ -113,7 +113,7 @@ These have meaning for dbus to python traffic only, usually return values from m
 * As above for a list, but every return value that would have looked like (\<entry\>,\<entry\>, (label:True), \<entry\>) becomes becomes (\<entry\>,\<entry\>, label, \<entry\>) 
 
 { "_arg_format" : 'single' }
-* Require the result to be just one label/value pair or throw an exception.  Return the value.  The default for properties.
+* Require the result to be just one label/value pair or throw an exception.  Return the value.
 
 { "_arg_format" : 'prettydict' } 
 * For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'dict'
