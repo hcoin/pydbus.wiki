@@ -1,17 +1,16 @@
-# Guidance: When DBus integers \<--\> python strings
-### Implemented by per-argument guidance dictionary pairs:  
-              { \<dbus int-like item\> : \<what that item means in python\> }  
-If Optional:  { '_from_python_to_dbus' : True }  
-Then:         { \<what that item means in python\> : \<dbus int-like item\> }  
+**Guidance argument pair { \<dbus int-like item\> : \<what that item means in python\> }**  
 
-Optional:     { '_replace_unknowns' : (\<string if int missing\>,\<number if string missing \>) }  
+**If Optional:  { '_from_python_to_dbus' : True }**  
+**Then:         { \<what that item means in python\> : \<dbus int-like item\> }**  
 
-Convenience: Can use the same guidance dict whether data flow is from or to DBus.  
+**Optional:     { '_replace_unknowns' : (\<string if int missing\>,\<number if string missing \>) }**  
 
-Convenience: Python to dbus only: If a python arg is an int, pass it as is, no lookup.  
+**Convenience: Can use the same guidance dict whether data flow is from or to DBus.**  
 
-Convenience: w/o _replace_unknowns: missed dbus lookup yields 'UNKNOWN_0x\<hex number\>'  
-Convenience: String "UNKNOWN_0x\<hex number\>" always sends \<hex number\> to dbus.  
+**Convenience: Python to dbus only: If a python arg is an int, pass it as is, no lookup.**  
+
+**Convenience: w/o _replace_unknowns: missed dbus lookup yields 'UNKNOWN_0x\<hex number\>'**  
+**Convenience: String "UNKNOWN_0x\<hex number\>" always sends \<hex number\> to dbus.**  
 
 ### Typical Use: Integers when not used as amounts, but to 'stand for a state' or 'express a condition'.
 
