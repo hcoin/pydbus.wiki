@@ -65,7 +65,8 @@ either one can be used whether going to or from dbus. This the same as the syste
 * If dbusval&\<number off\> != 0, continue. Otherwise as above.
 
 { \<number\> , '#label_for_mini_int' } 
-* As above, but instead of using the 'mini-int' as an index into a list of labels, use the value itself:
+* As above, but instead of using the 'mini-int' as an index into a list of labels, use the value itself.
+* The leading # is stripped from the label name before any use.
 * If to Dbus: if the tuple or list ('label_for_mini_int',value_of_mini_int) appears, use the mini-int to reverse the math above, set those bits on the to-bus larger int.
 * If from Dbus: the tuple ('label_for_mini_int',value_of_mini_int) will appear in the match list in any case, with the value ranging from 0 to the maximum allowed by the number of non-zero bits in the number.
 * Typical use: when some subset of the bits in an integer represent an amount, not names for states or conditions.  This is the easiest way to have a label appear no matter its state , i.e. 1 bit, on or off.
