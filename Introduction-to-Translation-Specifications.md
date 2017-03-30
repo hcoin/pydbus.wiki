@@ -1,14 +1,20 @@
-This package calls for a translation structure for each dbus service
-string, e.g. 'org.freedesktop.NetworkManager.Device'.  Each translation
-structure is a dictionary with the case insensitive dbus 'key' name,
-e.g. 'AddConnection' has as a value what, if anything, the user wishes done with
-when moving data to or from the dbus for the related reason (call to a
-method, interpreting signal dbus values, etc as noted above.)
+_This document assumes you are familiar with ['Basic Python D-Bus Usage'](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage)_
 
-The translation structure object is passed once, at the time the
-user calls on pydbus to establish a 'proxy' dbus connection. While
-reading the following consider looking at any finished translation 
-example for examples.
+# The Translation Guidance Specification
+
+Each dbus path in need of translation guidance in order to appear as though the service was written in python to begin with associates the dbus path name to a translation structure.  Whether that structure is passed as a parameter when access to the dbus path is first requested, or fetched from the translations pydbus subfolder, the structure specification is the same. 
+
+### Advantages of file-based translation guidance specs.
+If the dbus service in question has components that require the use of the "_match_function" facility (usually calling user or library functions to contain several arguments in one python class instance), using a file based system encourages a good practice: including the functions the particular specification needs with the spec itself.  It's a good idea whenever possible if only for maintainability.  **Beyond the python code in the spec, that file is understood by all pydbus users to be the one place everything there is to know about understanding that service in the python context may be found.** 
+
+Whether that includes exhaustive details about the 'pythonic way' to access every key the service supports, or just how to understand the related general-use service publication document in the python context documenting only the python enhancements: A python user of the dbus spec knows to start there.  Don't let them down.
+
+Argument based translation specifications have value during development, and for dbus services that are entirely 'in house', with no intent to publish for other developers to access.
+
+### Overview
+Before reading further here, get a feeling for how all this goes by giving a little attention to a few existing specifications in the translations subfolder of pydbus.  Not for detail, but a general idea about the structure and organization.
+
+
 
 With that, what follows is the specification for the translation structure
 understood by this package, described 'organicly' from general to detail:
