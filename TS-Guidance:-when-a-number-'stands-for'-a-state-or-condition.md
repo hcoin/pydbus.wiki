@@ -1,6 +1,6 @@
-# Guidance: \<number on DBus side\> is \<string on python side\>
-### Implemented by per argument guidance dictionary entries:     
-{ \<dbus int-like item\> : \<what that item means in python\> }  
+# Guidance: When DBus integers \<--\> python strings
+### Implemented by per-argument guidance dictionary pairs:  
+              { \<dbus int-like item\> : \<what that item means in python\> }  
 If Optional:  { '_from_python_to_dbus' : True }  
 Then:         { \<what that item means in python\> : \<dbus int-like item\> }  
 
@@ -48,11 +48,11 @@ In the case each expected value of integer 'stands for' a meaning described
 in a string, create the dictionary this way if specifying what should
 happen when going FROM dbus and TO python:  
          
-        `{ <dbus returned value key> : <pythonic interpretation of returned value> , ...}`
+        { <dbus returned value key> : <pythonic interpretation of returned value> , ...}
         
 so 
                 
-        `{ 1234 : 'whatever1234means' }`
+        { 1234 : 'whatever1234means' }
 
         
 With that, if one does pydbusitem.property='whatever1234means', it will
