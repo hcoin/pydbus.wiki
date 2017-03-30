@@ -70,20 +70,21 @@ Consider a translation entry like  PROPERTYNAME = { "MEANING1" : VALUE1, "MEANIN
 stripping off the repeated parts of the definition.  Python is much better
 about namespaces. This avoids repetitive string content and eases 'pretty printing'.
         
-Likewise typical 'include' file content like
-#define THE_BLUE_FAN_OFF 1
-#define THE_BLUE_FAN_LOW 2
-#define THE_BLUE_FAN_HIGH 3
-#define THE RED_FAN_OFF 4
-#define THE_RED_FAN_LOW 5
-#define THE_RED_FAN_HIGH 6
+Likewise typical 'include' file content like  
+`#define THE_BLUE_FAN_OFF 1`  
+`#define THE_BLUE_FAN_LOW 2`  
+`#define THE_BLUE_FAN_HIGH 3`  
+`#define THE RED_FAN_OFF 4`  
+`#define THE_RED_FAN_LOW 5`  
+`#define THE_RED_FAN_HIGH 6`  
 
-with properties RedFanStatus, BlueFanStatus
+assigned to such as:  
+`int RedFanStatus;`  
+`int BlueFanStatus;`  
         
-consider converting to the least redundant possible form:
+consider renaming to the least redundant possible form:
         
-RedFanStatus = { 4 : "Off" , 5 : "Low", 6 : "High" }
-
+RedFanStatus = { 4 : "Off" , 5 : "Low", 6 : "High" }  
 BlueFanStatus = { 1 : "Off" , 2 : "Low", 3 : "High" } 
 
 ### Convenience, writing  { string : number } instead of { number : string }
