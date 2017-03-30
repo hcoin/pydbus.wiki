@@ -1,22 +1,30 @@
-        Bitfield specifications:
+**Guidance:**  
         
-        { <number> , 'label' }  --> matches on / sets the on bit(s) of number,
-                                    without regard to any other bits.
-        { (<number off>,<number on>), label } matches only when bit(s) in off
-                                        are 0, and on are 1. Sets only 'on'.
-        { <number> , ('labelfor0','labelfor1', .. } --> treat the on bit(s) in number
-                                        as if consecutive, use the result as index.
-        { (<number off>, <number>) , ('labelfor0','labelfor1', .. }  Same as above,
-                                        but only if dbusval&<number off>==0
-        { <number> , '#label_for_mini_int' } --> As above, but assign the index itself
-                                        to the label. Convert bit(s) to zero based int.
+{ \<number\> , 'label' }  
+* From dbus: if (number & dbusvalue) == number, add 'label' to the list of matches
+* From Python: if label among list to match, set to_dbus_value |= number.
+
+{ (\<number off\>,\<number on\>), label }  
+* From dbus: if ((number_off & dbusvalue)==0) and (number_on & dbusvalue)==number_on, then add label to the list of matches.
+* From python: if label among list to match, set to_dbus_value |= number_on
+* It is an error if (number_off & number_on) !=0
+
+{ \<number\> , ('labelfor0','labelfor1', ..) }
+* From dbus: In short: make a 'mini integer' out of the on bits in the dbus value also on in the number.  Treat the resulting integer as an index in to the label list, add the matching value to the list of matches. 
+* To dbus: Look up the index that matches the label (case insensitive), reverse the math to determine the on and off status of the correct bits in number, turn set just those bits in the dbus value to match. 
+
+{ (\<number off\>, \<number\>) , ('labelfor0','labelfor1', .. ) } 
+* If dbusval&<number off> != 0, continue. Otherwise as above.
+
+{ \<number\> , '#label_for_mini_int' } 
+* As above, but assign the mini-int index itself to the label as if it was its own property . Convert bit(s) to zero based int.
                                         Note: bits need not be consecutive. Easiest way
                                         to have name appear whether on or off.
-        { (<number off>, <number>) , '#label_for_mini_int' } --> same as above
-                                        but only if dbus&<number off>==0.
-        Note: When going to dbus, <number off> fields are ignored as the
+        { (\<number off\>, \<number\>) , '#label_for_mini_int' } --> same as above
+                                        but only if dbus&\<number off\>==0.
+        Note: When going to dbus, \<number off\> fields are ignored as the
         eventual value sent is a series of one or more 'or' operations starting with 0.
-        When going to python, an dbus value failing the <number off> test which is
+        When going to python, an dbus value failing the \<number off\> test which is
         to return a number will not be present unless "_show_all_names" is set, below.
         
         Specials:
