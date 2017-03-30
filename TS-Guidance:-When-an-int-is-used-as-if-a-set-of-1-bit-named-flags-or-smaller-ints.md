@@ -104,14 +104,18 @@ These have meaning for dbus to python traffic only, usually return values from m
 { "_arg_format" : 'single' }
 * Require the result to be just one label/value pair or throw an exception.  Return the value.
 
-{ "_return_as_list" : 'prettydict' } 
+{ "_arg_format" : 'prettydict' } 
 * For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'dict'
                                         
-{ "_return_as_list" : 'prettylist' } 
+{ "_arg_format" : 'prettylist' } 
 * For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'shortlist'
     
 
 ## Further Discussion, Rationale and Examples:
+**_With more detail than above, the description below is a restatement,_**
+**_with examples and discussion._**
+
+_There is no new capability described below, if there is any conflict detected in what follows, what is above should be preferred._
     
 The usual use of this facility is to avoid forcing the python user from having to keep track of details having nothing whatever to do with the important decisions but all about writing yet
 another bit-fiddling routine.  So we have the usual case of
@@ -145,8 +149,7 @@ just marked 'reserved'.  This facility aims to let the translation
 structure writer take what amounts to distraction from the point of it
 all away from the python user's to-do list.
     
-**_With more detail than above, the descriptions below is a restatement,_**
-**_with a few examples and discussion.  There is no new capability described below._**
+
 
 **General Concepts:**
    
@@ -249,209 +252,200 @@ need two lines  like  { (4,0) , "4 is off" } and { 4, "4 is on" }?
 If the 'what the bits mean' string is a not a string, but a tuple or
 list of strings? Then the first string will be equivalent to 'all
 1 bits off', the second 'the least significant bit on', the third 'the
-            bit next left of the last one in the mask on', and so forth. So if
-            the two bits in the mask are consecutive, it would seem like an
-            entry for a typical integer with a name, number pair for 0, 1, and
-            2. But it would be the same if the mask was for the 3 and 9 bit position
-            as well-- a four value tuple for both off, 3 on, 9 on, 3 and 9 on.
+bit next left of the last one in the mask on', and so forth. So if
+the two bits in the mask are consecutive, it would seem like an
+entry for a typical integer with a name, number pair for 0, 1, and
+2. But it would be the same if the mask was for the 3 and 9 bit position
+as well-- a four value tuple for both off, 3 on, 9 on, 3 and 9 on.
             
-            Now, most of the time, there's just going to be one bit on in the
-            mask, so the first entry in the tuple is 'off' or 'false', and the
-            next 'on' or 'true'.  When used in arguments, these string entries
-            will appear as any other members of the tuple which together makes
-            up all the bits of the integer.
+Now, most of the time, there's just going to be one bit on in the
+mask, so the first entry in the tuple is 'off' or 'false', and the
+next 'on' or 'true'.  When used in arguments, these string entries
+will appear as any other members of the tuple which together makes
+up all the bits of the integer.
             
-            This 'string tuple' option is the only way to cause a tuple to 
-            be in the argument list when an 'off' condition exists.
+This 'string tuple' option is the only way to cause a tuple to 
+be in the argument list when an 'off' condition exists.
         
-        Can I have two entries that refer one way or another to the same bit(s)?
-            Yes, but be really sure there's no other way.  And test the code
-            with all possibilities because the results are often not obvious.
-            
-            
-        What if one variable name calls for a bit to be in conflict with
-            a different name?
-            
-            What if when going from python to dbus, one guidance entry
-            requires a certain bit to be both on, and another off?
-            A: On wins. 
-            
-            Suppose one entry uses a bit in a number, but another 
-            uses the same bit in an and match test?  It works, but
-            take care if providing names for each number there
-            are enough names to cover all the cases.  
-            
-        I want one variable name to hold more than 'this matches' like
-        a small number, or 0/False, 1/True. A 'mini-integer'
-        out of certain bits?  I don't want a name for off and another
-        for on. Or four different names to express two bits. One only.
+Q: Can I have two entries that refer one way or another to the same bit(s)?
 
-            { <some bit or bits> : "#Result as 0 based integer" }
+A:Yes, but be really sure there's no other way.  And test the code
+with all possibilities because the results are often not obvious.
+                      
+Q: What if when going from python to dbus, one guidance entry
+ requires a certain bit to be both on, and another off?
+
+A: On wins. 
             
-            We see often in hardware device i/o control registers, some of the
-            bits 'stand for' this or that condition, but a couple here or there
-            are actually to be understood as simple unsigned integers but with a
-            much smaller maximum?  Even just one bit to be understood not as
-            on/off but used as the integer range(0,2)
+Q: Suppose one entry uses a bit in a number, but another 
+uses the same bit in an and match test?  It works, but
+take care if providing names for each number there
+are enough names to cover all the cases.  
             
-            In these cases, instead of 'what the number stands for' as a string
-            which will only deal with bits as such described above, or a tuple
-            of strings wherein the first one 'means' 0, the second entry 'means'
-            1, etc. begin the string with a #. so { 0x6 , '#numberbetween 0 and
-            3' }
+Q: I want one variable name to hold more than 'this matches' like
+a small number, or 0/False, 1/True. A 'mini-integer'
+out of certain bits?  I don't want a name for off and another
+for on. Or four different names to express two bits. One only.
+
+A:
+
+{ <some bit or bits> : "#Result as 0 based integer" }
             
-            The name of the variable when used does not include the leading #.
+We see often in hardware device i/o control registers, some of the
+bits 'stand for' this or that condition, but a couple here or there
+are actually to be understood as simple unsigned integers but with a
+much smaller maximum?  Even just one bit to be understood not as
+on/off but used as the integer range(0,2)
+            
+In these cases, instead of 'what the number stands for' as a string
+which will only deal with bits as such described above, or a tuple
+of strings wherein the first one 'means' 0, the second entry 'means'
+1, etc. begin the string with a #. so 
+
+{ 0x6 , '#number between 0 and 3' }
+            
+The name of the variable when used does not include the leading #.
             
 
-        Is there a 'catch all' way to collect in one place any bits not
-            otherwise defined?
-            { '_everything_else', '#the name of your catch-all variable' }
+Q: Is there a 'catch all' way to collect in one place any bits not
+otherwise defined?
 
-            If instead of a bit mask or tuple for (off bits, on bits),
-            the string '_everything_else' is used, then it expects a single
-            #nameforthatvariable as the name. 
-            
-            When going from python to dbus, if in a list or simple string the
-            value will be 0 (it will be ignored). In a dictionary or tuple, the value
-            will be 'ored', as is, with the final integer computed above.
-            
-            When going from dbus to python, any bit that is not mentioned
-            anywhere else in the dictionary will mask the to python variable and
-            the result returned as the value for this key.  Note: a { ( <these
-            must be 0>, <these must be 1>) , "Here's the name for that" } entry
-            removes all both the 0 and 1 bits mentioned above from the
-            'everything else' bin: EXCEPT { (-1,0), "all off name" } which does
-            not affect the 'everything else' variable content. 
-            
-            Why? This feature exists because sometimes dbus values are mapped to hardware
-            registers meant to be read, changed, then written, set up with bits that
-            are to be 'unchanged' upon writing but not defined by the manufacturer.
-            Just including this key in the bitfield guidance and then using the same
-            argument dictionary on the way in and out takes care of this situation.
-            
-        Is there a way to alert if there are bits set that aren't described in the
-            list?  Yes.
-            
-            Test for the _everything_else variable to be non-zero when going
-            from dbus to python. So this can be used as a check to alert there
-            are non-zero bits that weren't otherwise defined in the guidance.
+A:
 
-        When going to the dbus, any bit not explicitly set to non-zero will be zero.
-        When going to the dbus, variable names are not case sensitive.
+{ '_everything_else', '#the name of your catch-all variable' }
 
+If instead of a bit mask or tuple for (off bits, on bits),
+the string '_everything_else' is used, then it expects a single
+#nameforthatvariable as the name. 
             
-        Bitfield Argument Formats:
-        
-            There are several ways to structure the argument when
-            traversing from python to dbus. 
+When going from python to dbus, if in a list or simple string the
+value will be 0 (it will be ignored). In a dictionary or tuple, the value
+will be 'ored', as is, with the final integer computed above.
             
-        Python to Dbus:
-        
-        All these formats are always recognized.
-        
-        One string:
-        
-            If passed a string, only the 'on'
-            bits for that string are set. If a #variety variable representing
-            an integer appears, 0 will be the value used for it.
-        
-        A list or tuple containing only strings:
+When going from dbus to python, any bit that is not mentioned
+anywhere else in the dictionary will mask the to python variable and
+the result returned as the value for this key.  
+
+Note: a { ( <these must be 0>, <these must be 1>) , "Here's the name for that" } entry
+removes all both the 0 and 1 bits mentioned above from the
+'everything else' bin: EXCEPT { (-1,0), "all off name" } which does
+not affect the 'everything else' variable content. 
             
-            If passed a list or tuple, all the on bits associated with each member
-            are 'ored' together.  If a string that represents a mini integer
-            appears, 0 is used as the value.  
+Why? This feature exists because sometimes dbus values are mapped to hardware
+registers meant to be read, changed, then written, set up with bits that
+are to be 'unchanged' upon writing but not defined by the manufacturer.
+
+Just including this key in the bitfield guidance and then using the same
+argument dictionary on the way in and out takes care of this situation.
             
-        A list containing any mix of strings or (name,value) tuples:
-        
-            If in a string list or tuple, a list a sub-list or sub-tuple appears as a member, the [0]
-            entry is taken to be the name of the variable, and the [1] entry the
-            value to use.
-            
-        A dictionary:
-        
-            If passed a dictionary from python, the names for the variables are the keys
-            and the values are the state of that key. 0/False/None, 1/True, 2, 3, 4...
-            
-            What if I leave a key out that has a definition?  0/False will be used.
-            
-            What if I put in two values that affect the same bits?  
-                We assume you meant it.  Be sure if such is coming
-                from dbus to python there is at least one entry
-                in the guidance that will match the combined ored
-                result.
+Q: Is there a way to alert if there are bits set that aren't described in the
+list?
+
+A:  Yes.  Test for the _everything_else variable to be non-zero when going
+from dbus to python. So this can be used as a check to alert there
+are non-zero bits that weren't otherwise defined in the guidance.
+
+When going to the dbus, any bit not explicitly set to non-zero will be zero.
+When going to the dbus, variable names are not case sensitive.
 
             
-            When going from python, unrecognised strings throw exceptions.
+Bitfield Argument Formats:
+        
+There are several ways to structure the argument when traversing from python to dbus. 
             
-            When going from dbus to python for 'mini integers' wherein
-            each value 'stands for' a string, and there is no entry in the
-            list for the dbus value returned, none of the string names will appear,
-            and the #variablename associated with '_everything_else' if such
-            exists, will include those bits.  If there is no _everything_else
-            variable, and when there is no entry in a list for a dbus variable
-            included in a bit mash:  an exception is thrown. 
+Python to Dbus:
+        
+All these formats are always recognized.
+        
+* One string: If passed a string, only the 'on'
+bits for that string are set. If a #variety variable representing
+an integer appears, 0 will be the value used for it.
+
+* A list or tuple containing only strings: If passed a list or tuple, all the on bits associated with each member
+are 'ored' together.  If a string that represents a mini integer appears, 0 is used as the value.  
             
+* A list containing any mix of strings or (name,value) tuples: If in a string list or tuple, a list a sub-list or sub-tuple appears as a member, the [0] entry is taken to be the name of the variable, and the [1] entry the
+value to use.
             
+* A dictionary: If passed a dictionary from python, the names for the variables are the keys
+and the values are the state of that key. 0/False/None, 1/True, 2, 3, 4...
             
-            There are a few special cases left to define.
+What if I leave a key out that has a definition?  0/False will be used.
+            
+What if I put in two values that affect the same bits?  
+We assume you meant it.  Be sure if such is coming
+from dbus to python there is at least one entry
+in the guidance that will match the combined ored result.
+
+            
+When going from python, unrecognized strings throw exceptions.
+            
+When going from dbus to python for 'mini integers' wherein
+each value 'stands for' a string, and there is no entry in the
+list for the dbus value returned, none of the string names will appear,
+and the #variablename associated with '_everything_else' if such
+exists, will include those bits.  If there is no _everything_else
+variable, and when there is no entry in a list for a dbus variable
+included in a bit mash:  an exception is thrown. 
+            
+     
+There are a few special cases left to define.
              
                
-     Dbus to Python:
+Dbus to Python:
      
-        When passing arguments to dbus from python, almost all formats are accepted. But,
-        with so many possibilities, what can I expect the dbus to return in these situations?
+When passing arguments to dbus from python, almost all formats are accepted. But,
+with so many possibilities, what can I expect the dbus to return in these situations?
         
-        The default to-python argument format is a dictionary that: 
+The default to-python argument format is a dictionary that: 
         
-    'Just the True things':
+'Just the True things':
     
-        will always have a { 'variable_name' : True } entry for on or
-        (off, on) variables that match.
+ will always have a { 'variable_name' : True } entry for on or
+ (off, on) variables that match.
          
-        will always have a { 'variable_name' : <integer value> } entries for
-        variables that have a #variable_name specification in the dictionary,
-        even if the value is 0.
+ will always have a { 'variable_name' : <integer value> } entries for
+ variables that have a #variable_name specification in the dictionary,
+ even if the value is 0.
         
-        will always have a {'variable_name' : True } entry for exactly one
-        of the names in a list given to coorrespond 1 <--> 1 to a mini-integer.
+ will always have a {'variable_name' : True } entry for exactly one
+ of the names in a list given to coorrespond 1 <--> 1 to a mini-integer.
         
-        That's the default.  It is possible to change that.
+ That's the default.  It is possible to change that.
     
-    'Everything, either way':
+ 'Everything, either way':
         
-        It in the guidance the pair { '_show_all_names': True } appears,
-        then the dictionary returned will list every variable named in the 
-        guidance, with value False or True, or if a mini-integer that value.
+ It in the guidance the pair { '_show_all_names': True } appears,
+ then the dictionary returned will list every variable named in the 
+ guidance, with value False or True, or if a mini-integer that value.
         
-    'I want a list with possible tuple pairs for mini-integers':
+ 'I want a list with possible tuple pairs for mini-integers':
         
-        If in the guidance the pair { "_return_as_list" : True } appears, a
-        tuple or list, even if there is only one thing in it, or possibly
-        nothing in it will be returned. Mini-integers appear as tuples
-        within the list ( variablename : mini-int value )
+ If in the guidance the pair { "_return_as_list" : True } appears, a
+ tuple or list, even if there is only one thing in it, or possibly
+ nothing in it will be returned. Mini-integers appear as tuples
+ within the list ( variablename : mini-int value )
         
-    'I know there's only ever going to be exactly one match, either 
-        exactly one mini int, or zero or one variable matches. I
-        don't want a container.  I just want to be able to set
-        and read a property of this sort using the variable name
-        and let this thing figure out what bit to fiddle it in.
+ 'I know there's only ever going to be exactly one match, either 
+ exactly one mini int, or zero or one variable matches. I
+ don't want a container.  I just want to be able to set
+ and read a property of this sort using the variable name
+ and let this thing figure out what bit to fiddle it in.
         
-        If { _return_as_list : 'single' } appears, the list above is computed,
-        and if it has length 1 the [0] value is returned, if length 0 -> None,
-        otherwise an exception is thrown. Very useful for those situations where
-        it is certain that at most one bit in the field is to be on. In this
-        case, if no bits are on, 'None' is returned to python from dbus.  In this
-        case the name associated with a mini-ints used as a number 
-        will be included iff the number is !0.
+ If { _return_as_list : 'single' } appears, the list above is computed,
+ and if it has length 1 the [0] value is returned, if length 0 -> None,
+ otherwise an exception is thrown. Very useful for those situations where
+ it is certain that at most one bit in the field is to be on. In this
+ case, if no bits are on, 'None' is returned to python from dbus.  In this
+ case the name associated with a mini-ints used as a number 
+ will be included iff the number is !0.
         
-    'I want the shortest possible non-dictionary result, it's all for
-    pretty printing and I don't want to show containers of one thing':
+'I want the shortest possible non-dictionary result, it's all for
+pretty printing and I don't want to show containers of one thing':
 
-        If { _return_as_list : 'shortest' }
+If { _return_as_list : 'shortest' }
     
-    Then if _return_as_list : 'single' throws an exception, 
-    return_as_list = True is used.
-     
-        
-    This is the end of the { '_is_bitfield' : True } section.
-     --------------------------------------------------------------------------------------
+Then if _return_as_list : 'single' throws an exception, 
+return_as_list = True is used.
+            
+This is the end of the { '_is_bitfield' : True } section.
