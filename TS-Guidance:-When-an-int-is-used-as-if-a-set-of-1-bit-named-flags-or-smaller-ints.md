@@ -1,17 +1,28 @@
 **Guidance:**  
-        
+
+Packing many meanings into a single integer evolved from concerns of memory use, communications efficiency and electrical engineering.  This relieves the python user from having to keep track of 'what a bit position means', instead dealing only with the value: the meaning. 
+
+When mapping whole dbus integers to strings, at most one pair in an argument's guidance dictionary matches.  However, when the pair: { '_is_bitfield' : True } is included, each bit in the dbus value is, potentially, an independent flag with its own name, or part of a smaller integer, or some combination.  So, all the pairs in the guidance dictionary are evaluated, they are meant to be taken in combination. Instead of a single string as the argument on the python side, a list or tuple is expected.  That will contain all the directives to dbus or matches from dbus. When building a dbus argument, the value starts at zero, then the matches are applied.
+
+Below are the various ways to associate the state of one or more bits with python strings or as if independent, smaller, integers.  They can be used in any combination unless stated otherwise.
+
 { \<number\> , 'label' }  
-* From dbus: if (number & dbusvalue) == number, add 'label' to the list of matches
-* From Python: if label among list to match, set to_dbus_value |= number.
+* From dbus: if (number & dbusvalue) == number, add 'label' to the list of matches.
+* From python: if label (case insensitive) is among list to match, set to_dbus_value |= number.
+* Typical use: 0x1 means "this is on", 0x2 means "that is so", 0x4 means "something else is on".
 
-{ (\<number off\>,\<number on\>), label }  
-* From dbus: if ((number_off & dbusvalue)==0) and (number_on & dbusvalue)==number_on, then add label to the list of matches.
-* From python: if label among list to match, set to_dbus_value |= number_on
-* It is an error if (number_off & number_on) !=0
+{ (\<number off\>, \<number on\> or None), 'label' }  or  
+{ (\<any_on_bits\>, (\<number off\>, \<number on\> or None), 'label' } 
+* From dbus: if ((any_on_bits | dbusvalue)!=0) or ((number_off & dbusvalue)==0) and ((number_on==None) or ((number_on & dbusvalue)==number_on)), then add 'label' to the list of matches.
+* From python: if label (case insensitive) is among list to match, set to_dbus_value |= number_on. If number_on ==None, use 0.
+* Typical use: When 'this is off' needs its own name, beyond just the absence of 'this is on' in the match list, i.e. { (0,1), 'this is on' }, { (1,0), 'this is off' }
+* Also used when the presence of a zero bit voids the meaning of another, i.e.: { (0x0,0x3) , "fan high" }, { (0x1, 0x2 ) , "fan low" }, { (0x2, None ) , "power off" } so when 0x2 is off, 0x1 is a 'don't care', it can be 0 or 1 from dbus.  
+* Note: If when going to dbus the 'don't care' bit needs to be a 1, then the 'todbus' and 'fromdbus' versions of the argument guidance need to be different: same labels, but with { (0x2,1), 'power off' } for the todbus side.
 
-{ \<number\> , ('labelfor0','labelfor1', ..) }
-* From dbus: In short: make a 'mini integer' out of the on bits in the dbus value also on in the number.  Treat the resulting integer as an index in to the label list, add the matching value to the list of matches. 
-* To dbus: Look up the index that matches the label (case insensitive), reverse the math to determine the on and off status of the correct bits in number, turn set just those bits in the dbus value to match. 
+{ \<number\>, ('labelfor0','labelfor1', ..) }
+* From dbus: In short: make a 'mini integer'. Use the 1 bits in number to define the desired bit positions in the mini-int. Collect those bits in order from the dbus value, use the smaller int result as an index to the label list, add the matching value to the list of matches. 
+* To dbus: Look up the index that matches the label (case insensitive), reverse the to-dbus math to determine the on and off status of the correct bits in number, set just those bits in the dbus value to match. 
+* Typical use, unpacking smaller integers from a larger one: { 0x30, ( 'heat off', 'heat low', 'heat medium', 'heat high' ) } , { 0x3, ('fan off','fan low','fan medium','fan high') } , { (0x33,0) , 'power off' } , { (0x33,0,0) , 'unit active' }  
 
 { (\<number off\>, \<number\>) , ('labelfor0','labelfor1', .. ) } 
 * If dbusval&<number off> != 0, continue. Otherwise as above.
