@@ -22,7 +22,7 @@ No matter the format requested when processing from dbus to python, all of these
 
 The DBus value sent is the result of 'oring' together the results of matching the arguments above to the guidance defined below.
 
-### Associating Bit(s) and smaller int(s) inside a larger int with Label(s)
+### Associating Label(s) with bit(s) and smaller int(s) inside a larger int
 
 
 Below are the various ways to associate the state of one or more bits with python strings or as if independent, smaller, integers.  They can be used in any combination unless stated otherwise.
