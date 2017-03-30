@@ -29,14 +29,15 @@ Translation Dictionary Example:
 
 `#New Way`  
 `mydbuspathobject = bus.get('my.dbus.path', translation_spec = SimplePath ) `  
-`mydbuspathobject.KeyNameForLocation= 'in my office'`  
-`assertEqual( mydbuspathobject.KeyNameForLocation, 'in my office' )`
-`mydbuspathobject.KeyNameForLocation=102`  
-`assertEqual( mydbuspathobject.KeyNameForLocation, 'at the airport' )`
+`mydbuspathobject.KeyNameForLocation = 'in my office'`  
+`assertEqual( mydbuspathobject.KeyNameForLocation, 'in my office' )`  
+`mydbuspathobject.KeyNameForLocation = 102`  
+`assertEqual( mydbuspathobject.KeyNameForLocation, 'at the airport' )`  
+
 `#Old Way`  
 `mydbuspathobject = bus.get( 'my.dbus.path' )`  
 `assertEqual( mydbuspathobject.KeyNameForLocation, 102 )`  
-`mydbuspathobject.KeyNameForLocation=<any illegal int>`
+`mydbuspathobject.KeyNameForLocation = \<any illegal int\>`
 
 
 ### Discussion: 
