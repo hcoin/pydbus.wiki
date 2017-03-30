@@ -62,7 +62,7 @@ either one can be used whether going to or from dbus. This the same as the syste
 * Typical use, unpacking smaller integers from a larger one: { 0x30, ( 'heat off', 'heat low', 'heat medium', 'heat high' ) } , { 0x3, ('fan off','fan low','fan medium','fan high') } , { (0x33,0) , 'power off' } , { (0x33,0,0) , 'unit active' }  
 
 { (\<number off\>, \<number\>) , ('labelfor0','labelfor1', .. ) } 
-* If dbusval&<number off> != 0, continue. Otherwise as above.
+* If dbusval&\<number off\> != 0, continue. Otherwise as above.
 
 { \<number\> , '#label_for_mini_int' } 
 * As above, but instead of using the 'mini-int' as an index into a list of labels, use the value itself:
