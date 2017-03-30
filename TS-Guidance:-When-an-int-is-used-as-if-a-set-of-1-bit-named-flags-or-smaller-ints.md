@@ -8,7 +8,7 @@ When mapping whole dbus integers to strings, at most one pair in an argument's g
 
 is included, each bit in the dbus value is, potentially, an independent flag with its own name, or part of a smaller integer used as an amount, or part of a smaller integer where each value 'stands for' or 'means' a named condition,  or some combination.  So, all the pairs in the guidance dictionary are evaluated, they are meant to be taken in combination. There are many allowed ways to format the argument(s) to be translated on the way to the dbus, and several options for formatting the results for python of the dbus translations.  When building a dbus argument, the value starts at zero, then the matches are applied.
 
-This documentation has foursections: Argument formats going from Python to Dbus, guidance dictionary key/value entries defining bits/labels/mini-integers of interest, special commands to do with dbus-to-python data formats and other matching controls, finally discussion and examples.
+This documentation has four sections: Argument formats going from Python to Dbus, guidance dictionary key/value entries defining bits/labels/mini-integers of interest, special commands to do with dbus-to-python data formats and other matching controls, finally discussion and examples.
 
 ### Python to DBus Argument Format:
 No matter the format requested when processing from dbus to python, all of these formats from python to dbus are always valid. Any string matching in the python to dbus direction is not case sensitive.  If a dbus client, this direction applies to arguments in method calls (not returns), and setting properties.
