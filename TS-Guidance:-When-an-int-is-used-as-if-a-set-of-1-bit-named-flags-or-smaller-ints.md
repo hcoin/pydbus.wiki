@@ -2,9 +2,36 @@
 
 Packing many meanings into a single integer evolved from concerns of memory use, communications efficiency and electrical engineering.  This relieves the python user from having to keep track of 'what a bit position means', instead dealing only with the value: the meaning. 
 
-When mapping whole dbus integers to strings, at most one pair in an argument's guidance dictionary matches.  However, when the pair: { '_is_bitfield' : True } is included, each bit in the dbus value is, potentially, an independent flag with its own name, or part of a smaller integer, or some combination.  So, all the pairs in the guidance dictionary are evaluated, they are meant to be taken in combination. Instead of a single string as the argument on the python side, a list or tuple is expected.  That will contain all the directives to dbus or matches from dbus. When building a dbus argument, the value starts at zero, then the matches are applied.
+When mapping whole dbus integers to strings, at most one pair in an argument's guidance dictionary matches.  However, when the pair: 
+
+{ '_is_bitfield' : True } 
+
+is included, each bit in the dbus value is, potentially, an independent flag with its own name, or part of a smaller integer used as an amount, or part of a smaller integer where each value 'stands for' or 'means' a named condition,  or some combination.  So, all the pairs in the guidance dictionary are evaluated, they are meant to be taken in combination. There are many allowed ways to format the argument(s) to be translated on the way to the dbus, and several options for formatting the results for python of the dbus translations.  When building a dbus argument, the value starts at zero, then the matches are applied.
+
+This documentation has foursections: Argument formats going from Python to Dbus, guidance dictionary key/value entries defining bits/labels/mini-integers of interest, special commands to do with dbus-to-python data formats and other matching controls, finally discussion and examples.
+
+### Python to DBus Argument Format:
+No matter the format requested when processing from dbus to python, all of these formats from python to dbus are always valid. Any string matching in the python to dbus direction is not case sensitive.  If a dbus client, this direction applies to arguments in method calls (not returns), and setting properties.
+
+* None:  A zero will be sent over the dbus.
+* True/False:  The value is plugged in to the single allowed non-mini-integer entry in the guidance.  If no such entry exists, it is sent as is. If more than one entry in the guidance could match, an exception is thrown.
+* A single int where the guidance defines only one thing: a single int bit-shifting definition.  The result bits will be computed per the definition and those sent.  If no such guidance is in the definition, the int itself will be sent as-is.  If more than one match is found in the guidance, an exception is thrown.
+* A simple string that is mapped to a true/match value in the guidance. The associated value will be sent over the dbus.  All other bits will be zero. An exception is thrown if the string matches nothing.
+* A dictionary: The keys are the labels defined in the guidance, the values processed through the matching guidance to build the dbus result using the values.  Labels specified in the guidance but not included in the dictionary have no affect on the result.
+* A list or tuple:  Any string list member is processed as if the tuple ('string', True). The only other allowed members are tuples or lists with at least one element, usually two.  It is processed as if a dictionary where (key , value) is { key , value }.  If there is only one value, True/1 is used for the second.
+
+The DBus value sent is the result of 'oring' together the results of matching the arguments above to the guidance defined below.
+
+Python to Dbus: Always accepts (label,value) tuples in the list. Ordinary string values in the list are actually processed as if the tuple ('label',True).  If python-to-dbus argument is a dictionary, the keys are the labels and the values the result. 
+
 
 Below are the various ways to associate the state of one or more bits with python strings or as if independent, smaller, integers.  They can be used in any combination unless stated otherwise.
+
+Convenience Note: These guidance pairs defined below obeys the 
+
+{  _from_python_to_dbus : \<True/False\> } 
+
+Specification setting.  ( If False, the default, the format is as below: { \<dbus value\> , \<python value\> }. if True, the order is reversed in the spec, { \,<python value\> , \<dbus value\> }, either one can be used whether going to or from dbus. This is the same as does the system described elsewhere that matches a whole integer to a label.   Sometimes it makes for easier reading to put the python value on the left, and the dbus equivalent on the right.
 
 { \<number\> , 'label' }  
 * From dbus: if (number & dbusvalue) == number, add 'label' to the list of matches.
@@ -12,15 +39,15 @@ Below are the various ways to associate the state of one or more bits with pytho
 * Typical use: 0x1 means "this is on", 0x2 means "that is so", 0x4 means "something else is on".
 
 { (\<number off\>, \<number on\> or None), 'label' }  or  
-{ (\<any_on_bits\>, (\<number off\>, \<number on\> or None), 'label' } 
+{ (\<any_on_bits\>, \<number off\>, \<number on\> or None), 'label' } 
 * From dbus: if ((any_on_bits | dbusvalue)!=0) or ((number_off & dbusvalue)==0) and ((number_on==None) or ((number_on & dbusvalue)==number_on)), then add 'label' to the list of matches.
 * From python: if label (case insensitive) is among list to match, set to_dbus_value |= number_on. If number_on ==None, use 0.
 * Typical use: When 'this is off' needs its own name, beyond just the absence of 'this is on' in the match list, i.e. { (0,1), 'this is on' }, { (1,0), 'this is off' }
-* Also used when the presence of a zero bit voids the meaning of another, i.e.: { (0x0,0x3) , "fan high" }, { (0x1, 0x2 ) , "fan low" }, { (0x2, None ) , "power off" } so when 0x2 is off, 0x1 is a 'don't care', it can be 0 or 1 from dbus.  
+* Also used when the presence of a zero bit voids the meaning of another, i.e.: { (0x0,0x3) , "fan high" }, { (0x1, 0x2 ) , "fan low" }, { (0x2, None ) , "fan off" } , { (0x3, 0, 0, "fan on" ) } so when 0x2 is off, 0x1 is a 'don't care', it can be 0 or 1 from dbus.  
 * Note: If when going to dbus the 'don't care' bit needs to be a 1, then the 'todbus' and 'fromdbus' versions of the argument guidance need to be different: same labels, but with { (0x2,1), 'power off' } for the todbus side.
 
 { \<number\>, ('labelfor0','labelfor1', ..) }
-* From dbus: In short: make a 'mini integer'. Use the 1 bits in number to define the desired bit positions in the mini-int. Collect those bits in order from the dbus value, use the smaller int result as an index to the label list, add the matching value to the list of matches. 
+* From dbus: In short: make a 'mini integer'. Use the 1 bits in number to define the desired bit positions in the mini-int. Collect those bits in order from the dbus value, use the smaller int result as an index to the label list, add the matching value to the list of matches.  Also, the non-zero bits in number need not be consecutive.
 * To dbus: Look up the index that matches the label (case insensitive), reverse the to-dbus math to determine the on and off status of the correct bits in number, set just those bits in the dbus value to match. 
 * Typical use, unpacking smaller integers from a larger one: { 0x30, ( 'heat off', 'heat low', 'heat medium', 'heat high' ) } , { 0x3, ('fan off','fan low','fan medium','fan high') } , { (0x33,0) , 'power off' } , { (0x33,0,0) , 'unit active' }  
 
@@ -28,150 +55,200 @@ Below are the various ways to associate the state of one or more bits with pytho
 * If dbusval&<number off> != 0, continue. Otherwise as above.
 
 { \<number\> , '#label_for_mini_int' } 
-* As above, but assign the mini-int index itself to the label as if it was its own property . Convert bit(s) to zero based int.
-                                        Note: bits need not be consecutive. Easiest way
-                                        to have name appear whether on or off.
-        { (\<number off\>, \<number\>) , '#label_for_mini_int' } --> same as above
-                                        but only if dbus&\<number off\>==0.
-        Note: When going to dbus, \<number off\> fields are ignored as the
-        eventual value sent is a series of one or more 'or' operations starting with 0.
-        When going to python, an dbus value failing the \<number off\> test which is
-        to return a number will not be present unless "_show_all_names" is set, below.
-        
-        Specials:
-        { (-1,0) , 'name for 'all bits off' } -- does not affect '_everything_else'.
-        { '#everything_else', '#the name of your catch-all variable' }
-                    Treat all bit(s) not referenced in any way elsewhere as an
-                    'and' mask dbus->python, and an or mask python->dbus.
-                    Out of range index -> labels go here too, otherwise
-                    they throw exceptions. This field *does* obey the
-                    _from_python_to_dbus setting like all the other
-                    field <-> value specs.
+* As above, but instead of using the 'mini-int' as an index into a list of labels, use the value itself:
+* If to Dbus: if the tuple or list ('label_for_mini_int',value_of_mini_int) appears, use the mini-int to reverse the math above, set those bits on the to-bus larger int.
+* If from Dbus: the tuple ('label_for_mini_int',value_of_mini_int) will appear in the match list in any case, with the value ranging from 0 to the maximum allowed by the number of non-zero bits in the number.
+* Typical use: when some subset of the bits in an integer represent an amount, not names for states or conditions.  This is the easiest way to have a label appear no matter its state , i.e. 1 bit, on or off.
+
+{ (\<number off\>, \<number\>) , '#label_for_mini_int' }  
+* From Dbus: Same as above, but only include the match tuple at all if  dbus&\<number off\>==0.
+* To Dbus: \<number off\> is ignored.
+* Note: There is an option below which, if set, ignores the \<number off\> value.
+
+{ '#everything_else', '#the name of your catch-all variable' }
+* Dbus to python: Treat all bit(s) not referenced in any way elsewhere as an 'and' mask for the dbus value, call the value x, assign it as the value of the tuple: ('the name of your catch-all variable', x)
+* Python to Dbus: If the tuple ('the name of your catch-all variable', x) appears, dbusvalue |= x.
+* NOTE: From Dbus to python: ONLY IF an #everything_else pair appears THEN: if the computed mini-int 'index' is out of range, has no label in the list, do not throw an exception but include those bits here.
+
+Note: Everything above this line *does* obey the {  _from_python_to_dbus : \<True/False\> } setting, ( if False, { \<dbus value\> , \<python value\> }, if True, { \,<python value\> , \<dbus value\> }, just as does the system that matches a whole integer to a label.  However, the directives below are always as written.
+
+
+### DBus to Python result formats and Special Options:
+
+Below are several options below like { 'special name', value } which if non False, changes the behavior described above.
+
+{ (-1,0) , 'name for all_bits_off' }
+* This special pair does what it seems to do, with one extra fact, as follows:
+* To dbus: no changes to the dbus outbound value.
+* From Dbus: Adds the label 'name for all_bits_off' to the match set when the dbus value is 0. 
+* Typical Use: There is a habit that gives its own name and meaning to a zero dbus value when many of the bits are used as on/off condition flags for a collection of related parts. This is a meaning beyond each of the bits individually used as flags to mean 'this is on'.  Consider a frequently found case where, each of the bits, if on, stands for some sub-component being active.  When all of them are off, the recognition of the group of things sharing the off state is important. There is is a need to give that its own name, to not return an empty match list.
+* SPECIAL PROCESSING:  Use of this pair does not affect anything to do with '_everything_else' pair.
                     
-        Dbus to Python Format and Detail Control:
-        
-        { '_show_all_names': True }  -- Dbus to python, include all the labels
-                    as keys, with false values for the non-matches.
-        For dbus to python only:
-        { "_return_as_list" : True }  arg returned is dictionary unless this is present,
-                                      if this is present, return as list, even if only 1
-                                      value. Numbers are ('name',value) tuples in the list.
-        { "_return_as_list" : 'single' }    return a single non container value, otherwise error.
-        { "_return_as_list" : 'shortest' } for pretty-printing, result a non container if possible,
-                                            otherwise a list when len()>1
+**Dbus to Python Format and Detail Control**:
 
+These have meaning for dbus to python traffic only, usually return values from methods, signal arguments and reading properties:
+        
+{ '_show_all_names': True } 
+* Dbus to python: consider the truth value of every pair defined, return a value for all of them, using False for those not matched, not just the true/ matched ones, according to the format specified below. By default, any pair that does not match does not have a label/value result included. So, if there are 15 single bit 'report this if that bit is on' tests, and only one bit is on, the result will have one entry. With this pair included, that example will have 15 return entries, 14 false and 1 true.  If True, the return value format must be either a dictionary or a list.
+
+
+{ "_arg_format" : 'dict' }
+* The default for method return and signal arguments. Dbus results are returned as a single dictionary to python. Keys are labels, True or mini-int result is the value.  True/match labels and mini-ints are always included.  See '_show_all_names' above for more control over what is and isn't included.
+
+{ "_arg_format" : 'list' }
+* Same as above in all respects, except a list of two value lists for what would have been a { key : value } pair.  The first element the key, the second the value.The python results from dbus are, by default, returned as a dictionary[label]=dbusvalue pairs.
+
+{ "_arg_format" : 'shortlist' }
+* As above for a list, but every return value that would have looked like (\<entry\>,\<entry\>, (label:True), \<entry\>) becomes becomes (\<entry\>,\<entry\>, label, \<entry\>) 
+
+{ "_arg_format" : 'single' }
+* Require the result to be just one label/value pair or throw an exception.  Return the value.
+
+{ "_return_as_list" : 'prettydict' } 
+* For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'dict'
                                         
+{ "_return_as_list" : 'prettylist' } 
+* For pretty-printing.  Try 'single' above.  If that throws an exception, behave as 'shortlist'
     
-    Detail:
+
+## Further Discussion, Rationale and Examples:
     
-        The usual use of this facility is to avoid forcing the python
-        user from having to keep track of details having nothing whatever
-        to do with the important decisions but all about writing yet
-        another bit-fiddling routine.  So we have the usual case of
-        '1's bit means this', '2s bit means that', '4s bit means something else'.
+The usual use of this facility is to avoid forcing the python user from having to keep track of details having nothing whatever to do with the important decisions but all about writing yet
+another bit-fiddling routine.  So we have the usual case of
+'1's bit means this', '2s bit means that', '4s bit means something else'.
         
-        However, the waters can get a lot deeper than that.
+However, the waters can get a lot deeper than that.
     
-        Reading this, those that are new might wonder what software engineer in
-        their right mind would pack booleans and smaller integers interspersed
-        in the bits of a single integer? The answer is a requirement for
-        projects 'close to the hardware' as seldom do hardware engineers use
-        different addresses for each flag for reasons that are really obvious
-        given some electrical engineering background. These tend to carry over
-        into 'C' code / device drivers, which habit bleeds onto the dbus.
-        Probably as far from 'pythonic' sensibility as might be. 
+Reading this, those that are new might wonder what software engineer in
+their right mind would pack booleans and smaller integers interspersed
+in the bits of a single integer? The answer is a requirement for
+projects 'close to the hardware' as seldom do hardware engineers use
+different addresses for each flag for reasons that are really obvious
+given some electrical engineering or data transmission background.
+These artifacts, totally unrelated to the meanings of the inforation involved, tend to carry over
+into 'C' code / device drivers, which habit bleeds onto the dbus.
+
+Probably as far from 'pythonic' sensibility as might be. 
         
-        However, there have been 'real world' setups where the state of a bit in
-        a position several away from the first of a few materially changes the
-        understanding of the first few. Consider a aircraft related setup where
-        a bit near the most significant end is
-        'true-> display full range, false-> display idle range', and the
-        bottom two bits 'speed, 0..3'. A reasonable map would be
-        "'off','ground idle','flight idle', 'approach idle',
-        'max climb thrust', 'max continuous thrust','military thrust'"
-        skipping over lots of bits in between to do with related topics or often
-        just marked 'reserved'.  This facility aims to let the translation
-        structure writer take what amounts to distraction from the point of it
-        all away from the python user's to-do list.
+However, there have been 'real world' setups where the state of a bit in
+a position several away from the first of a few materially changes the
+understanding of the first few. Consider a aircraft related setup where
+a bit near the most significant end is
+'true-> display full range, false-> display idle range', and the
+bottom two bits 'speed, 0..3'. A reasonable map would be
+
+"'off','ground idle','flight idle', 'approach idle',
+'max climb thrust', 'max continuous thrust','military thrust'"
+
+skipping over lots of bits in between to do with related topics or often
+just marked 'reserved'.  This facility aims to let the translation
+structure writer take what amounts to distraction from the point of it
+all away from the python user's to-do list.
     
-        First is described only the format of the guidance dictionary.  After
-        that's done, then a description of how to pass such values as arguments
-        during a method or property or related call.
-    
-        Whereas in the last section we had:
-        { <a number> : 'what the number means string' } or
-        if { '_from_python_to_dbus' : True } is there, then
-        { 'what the number means string' : <a number> }
+**_With more detail than above, the descriptions below is a restatement,_**
+**_with a few examples and discussion.  There is no new capability described below._**
+
+**General Concepts:**
+   
+Whereas in the last section we had:
+
+{ <a number> : 'what the number means string' }
+
+and, if 
+
+{ '_from_python_to_dbus' : True }
+
+is there, then the same thing looks like:
+
+{ 'what the number means string' : <a number> }
         
-        Now, each number is treated as an 'and mask' so that
-        only the bits that are a 1 in the number are to be associated
-        with the 'what the number means string'. All the entries
-        in the dictionary for this argument are considered as being
-        part of just one composite number.
+But if
+
+{ '_isbitfield' : True } 
+
+is present,  each number is treated as an 'and mask' so that
+only the bits that are a 1 in the number must also be set
+in the dbus value to match if from dbus, and will be set if
+going from python to dbus-- either way, they are associated
+with the 'what the number means string'. 
+
+All the entries
+in the dictionary for this argument are considered as being
+part of just one composite int.
             
-        Simple 'this 1 bit on <--> this variable name':
-            { 0x4 , 'what the 3rd bit position on means' }
+Simple 'this 1 bit on <--> this variable name':
+
+{ 0x4 , 'what the 3rd bit position on means' }
         
-            So, including two strings in a tuple for this argument
-            would result in the 'or' of the integer masks associated 
-            with it.  Likewise on the way 'back' to python from dbus,
-            every 'what the number means string' is included in a tuple
-            when the variable from dbus has a non-zero value when it
-            is 'anded' with each <a number> value.
+So, including two strings in a tuple for this argument
+would result in the 'or' of the integer masks associated 
+with it.  Likewise on the way 'back' to python from dbus,
+every 'what the number means string' is included in a tuple
+when the variable from dbus has a non-zero value when it
+is 'anded' with each <a number> value.
                        
-            So far, so good. But what if the number has more than one
-            bit on?  For example if the 5th and 6th bit of an integer
-            was meant to be understood as its own number between 0 and 3?
-            Or, the 6th bit when the 10th bit is 'on' means this or that,
-            and when the 10th bit is off means some other two things.
+So far, so good. But what if the number has more than one
+bit on?  For example if the 5th and 6th bit of an integer
+was meant to be understood as its own number between 0 and 3?
+Or, the 6th bit when the 10th bit is 'on' means this or that,
+and when the 10th bit is off means some other two things.
             
-        Slightly more complex: '2 or more bits on <--> this variable name'
-            { 0x5 , 'what to call the 0 and 2 bit when both are on' }
+Slightly more complex: '2 or more bits on <--> this variable name'
 
-            The 'what the number means' string now has a changed meaning.
-            if it is a simple string, as before, then using it in an argument
-            to dbus will turn 'on' all the associated bits. On the 
-            way back from the dbus to python, if all those bits are 'on',
-            the string will be included in the 'answer tuple'.
-            
-            It is not an error to include two entries with bitmasks that share a
-            bit position in common.  There's little point if only one bit is
-            selected in the mask, but there are occasions when a certain
-            'pattern' of two or more on bits with one in common 'means'
-            something different depending on the 'common' bit being
-            on and the other this or that.
-            
-        What if we also need certain bits to be off, and other on?
-            { (0x2,0x5) , 'what to call the 0 and 2 bit on, only when the 1 bit is off'} 
-            
-            So far, we've discussed bitmasks that act when certain bits are on,
-            without regard to whether other bits are off or on.
-            If the bitmask position is a two member tuple, an argument is
-            recognized as matching when going from dbus to python if the [0]
-            element, when 'anded' with the argument, must be 0 and the [1]
-            element when anded with the argument must equal the element.
-            When going from python to dbus the [0] offset is ignored
-            because the base value upon which the final dbus value is
-            built is all 0 to begin with.
-            
-        What about if all 0 means something altogether different?
-            { (-1,0)    , 'what all bits off means' }
-            
-            Note: To include a string that appears only when all the values are
-            0, that is, to capture a special meaning that 'all off' has, use the
-            pair for the bits (-1,0) which will require no bits to be on but
-            also all bits to be 0.
+{ 0x5 , 'what to call the 0 and 2 bit when both are on' }
 
-        What if some bits taken together is a number where each has it's own name?
-            { 5    , ('what 0 means', 'what 1 means', 'what 4 means', 'what 5 means') }
+The 'what the number means' string now has a changed meaning.
+if it is a simple string, as before, then using it in an argument
+to dbus will turn 'on' all the associated bits. On the 
+way back from the dbus to python, if all those bits are 'on',
+the string will be included in the 'answer tuple'.
+            
+It is not an error to include two entries with bitmasks that share a
+bit position in common.  There's little point if only one bit is
+selected in the mask, but there are occasions when a certain
+'pattern' of two or more on bits with one in common 'means'
+something different depending on the 'common' bit being
+on and the other this or that.
+            
+What if we also need certain bits to be off, and other on?
 
-        How about a way create two names, one for off and another for on, do I
-        need two lines  like  { (4,0) , "4 is off" } and { 4, "4 is on" }?
-        No. { 4 , ('what 4 off means', 'what 4 on means')}
+{ (0x2,0x5) , 'what to call the 0 and 2 bit on, only when the 1 bit is off'} 
+
+So far, we've discussed bitmasks that act when certain bits are on,
+without regard to whether other bits are off or on.
+
+If the bitmask position is a two member tuple, an argument is
+recognized as matching when going from dbus to python if the [0]
+element, when 'anded' with the argument, must be 0 and the [1]
+element when anded with the argument must equal the element.
+
+When going from python to dbus the [0] offset is ignored
+because the base value upon which the final dbus value is
+built is all 0 to begin with.
+
+            
+What about if all 0 means something altogether different?
+
+{ (-1,0)    , 'what all bits off means' }
+            
+Note: To include a string that appears only when all the values are
+0, that is, to capture a special meaning that 'all off' has, use the
+pair for the bits (-1,0) which will require no bits to be on but
+also all bits to be 0.
+
+What if some bits taken together is a number where each has it's own name?
+
+{ 5    , ('what 0 means', 'what 1 means', 'what 4 means', 'what 5 means') }
+
+How about a way create two names, one for off and another for on, do I
+need two lines  like  { (4,0) , "4 is off" } and { 4, "4 is on" }?
+  No. 
+
+{ 4 , ('what 4 off means', 'what 4 on means')}
         
-            If the 'what the bits mean' string is a not a string, but a tuple or
-            list of strings? Then the first string will be equivalent to 'all
-            1 bits off', the second 'the least significant bit on', the third 'the
+If the 'what the bits mean' string is a not a string, but a tuple or
+list of strings? Then the first string will be equivalent to 'all
+1 bits off', the second 'the least significant bit on', the third 'the
             bit next left of the last one in the mask on', and so forth. So if
             the two bits in the mask are consecutive, it would seem like an
             entry for a typical integer with a name, number pair for 0, 1, and
