@@ -1,6 +1,6 @@
 **Guidance:**  
 
-Packing many meanings into a single integer evolved from concerns of memory use, communications efficiency and electrical engineering.  This relieves the python user from having to keep track of 'what a bit position means', instead dealing only with the value: the meaning. 
+Packing many meanings into a single integer evolved from concerns of memory use, communications efficiency and electrical engineering.  This relieves the python user from having to keep track of 'what a bit position means', instead dealing only with importance: the meaning. 
 
 When mapping whole dbus integers to strings, at most one pair in an argument's guidance dictionary matches.  However, when the pair: 
 
