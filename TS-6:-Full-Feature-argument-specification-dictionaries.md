@@ -52,10 +52,10 @@ two other ways to define method and signal arguments (and add optional context t
 
 1. Default: 'traditional' argument meaning by position in argument list.
 
-     By default, the methods and signals expect the arguments on the 'python side' of any dbus operation to
-     to be the usual list with the position of the argument in the list defining its purpose.  The DBus
-     side always uses positional arguments as defined by the dbus service spec. If this
-     is desired, nothing further need be added to the argspec translation guidance.
+    By default, the methods and signals expect the arguments on the 'python side' of any dbus operation to
+    to be the usual list with the position of the argument in the list defining its purpose.  The DBus
+    side always uses positional arguments as defined by the dbus service spec. If this
+    is desired, nothing further need be added to the argspec translation guidance.
 
 1. Dictionary Style:
 
@@ -177,6 +177,100 @@ Otherwise, arguments specified in the translation but missing when used are defa
 This is useful for maintaining the functioning of legacy code when new
 arguments are added to dbus keys that older code does not supply.
 
+## Specific Translation Capabilities
+
+So far, almost everything has been described except the actual business of
+changing the python side argument to be compatible with the dbus side,
+and back.  Calling conventions, default values, and a few convenience features
+one of which translates an integer that 'stands for' something into the
+thing it "stands for" and back.
+
+Described now is the actual business of deciding whether to change
+a specific argument, and if so, to what and how.
+
+### The Default Translations:
+
+Each argument presents to the translator with an initial value, and the portion of an 'introspection string' the dbus service indicates should direct the format and nature of the argument.  [Click here for introspection string usage information](https://dbus.freedesktop.org/doc/dbus-specification.html#type-system)
+
+_**Unless specifically stated otherwise below, the translation routines pass the data as presented along without change.**_
+
+When the argument is a string, or a boolean, or otherwise have but one representation on both the dbus side and the python side, there is no need to provide any further detail.  However, there are the following capabilities for the other situations:
+
+* When the argument is a list or tuple
+
+Absent any further direction, when a list ('array' in dbus parlance) appears as an argument, or a tuple appears, the default is to pass the list or tuple with all its contents unexamined along unchanged. However, if the pair
+
+`        { "_container" : < another entire per_arg_translation_spec > }`  
+
+appears, this will cause the given whole new argspec translation specification to be applied to every element
+of the container.  The introspection string passed along will reflect only the container contents.  The secondary argument specification is formatted exactly as is this, but any directives to do with argument format are ignored.
+
+The resulting argument will be a container of the same
+sort the argument was, in the same order.
+
+* When the argument is a dictionary
+
+Absent any further direction, when a dictionary appears as an argument ('array of key value pairs' in dbus parlance), the dictionary is passed along unchanged.  However, if the pair
+
+`        { "_container" : < another entire per_arg_translation_spec > }`  
+
+appears, the new translation specification will be applied **ONLY TO THE VALUES** of the keys in the dictionary.
+
+If there is a translation activity to be applied to the keys of a dictionary argument, the entry
+
+`        { "_container_keys" : < another entire per_arg_translation_spec > }`  
+
+Will apply the named guidance to the keys of the dictionary, while applying
+the "_container" to the values.  If it is not desired to translate the values
+in this case, omit the "_container" entry.
+
+
+ A tuple if a tuple, a list if a list, a dictionary if a dictionary.
+And in the case of lists and tuples
+ A tuple if a tuple, a list if a list, a dictionary if a dictionary.
+And in the case of lists and tuples
+Each per argument translation specification is written to handle
+python arguments of any sort.  The 'TS Guidance xxx' documents
+that follow set out special capabilities that can be included in a per
+argument translation specification.  Such as understanding
+integers not as amounts but where each value 'stands for' a
+different meaning.  Or when only certain bits within an integer
+"stands for" a meaning, while other bits in the same integer are
+used as if integers with smaller maximum values.
+
+Unless stated explicitly otherwise, 
+
+
+The pair:
+
+`        { "_container" : < another entire per_arg_translation_spec > }`  
+
+        will cause the given translation specification to be applied to every element
+        of the container.  The resulting argument will be a container of the same
+        sort the argument was.  A tuple if a tuple, a list if a list, a dictionary if a dictionary.
+        And in the case of lists and tuples, in the same order.
+        
+        It is legal to use None as an value argument which will just return as the value the
+        untranslated argument container contents.
+        
+        In the case the argument passed is a dictionary, the above specification will
+        retain the keys unchanged, and apply the named specification to the values only.
+        
+        The entry
+        { "_container_keys" : < another entire per_arg_translation_spec > }
+        Will apply the named guidance to the keys of the dictionary, while applying
+        the "_container" to the values.  If it is not desired to translate the values
+        in this case, omit the "_container" entry.
+        
+        If a container is encountered and the translation specification is anything
+        other than a dictionary, or is a dictionary without either a '_container" or if a dictionary
+        argument "_container_keys",  the system will proceed as if it was a dictionary
+        with the single entry { "_container" : <whatever was there that wasn't a dictionary> }
+        
+        So, if the plan is to translate all the contents of a tuple or list, or all the values
+        in a dictionary, just include the spec for the values.
+        
+
 
      
     Integers used as 'flags': packed collection of booleans and/or smaller integers:
@@ -211,33 +305,6 @@ arguments are added to dbus keys that older code does not supply.
  
          
  
-        
-        The pair:
-        { "_container" : < another entire per_arg_translation_spec > }
-        will cause the given translation specification to be applied to every element
-        of the container.  The resulting argument will be a container of the same
-        sort the argument was.  A tuple if a tuple, a list if a list, a dictionary if a dictionary.
-        And in the case of lists and tuples, in the same order.
-        
-        It is legal to use None as an value argument which will just return as the value the
-        untranslated argument container contents.
-        
-        In the case the argument passed is a dictionary, the above specification will
-        retain the keys unchanged, and apply the named specification to the values only.
-        
-        The entry
-        { "_container_keys" : < another entire per_arg_translation_spec > }
-        Will apply the named guidance to the keys of the dictionary, while applying
-        the "_container" to the values.  If it is not desired to translate the values
-        in this case, omit the "_container" entry.
-        
-        If a container is encountered and the translation specification is anything
-        other than a dictionary, or is a dictionary without either a '_container" or if a dictionary
-        argument "_container_keys",  the system will proceed as if it was a dictionary
-        with the single entry { "_container" : <whatever was there that wasn't a dictionary> }
-        
-        So, if the plan is to translate all the contents of a tuple or list, or all the values
-        in a dictionary, just include the spec for the values.
         
     ------------------------------------------------------------------------------------
     
