@@ -241,55 +241,12 @@ At a level the translation writer expects a container argument (tuple, list, dic
 was written.  That is, the shorthand will be applied to each member of a list or tuple, and the values if a dictionary.  So, if the plan is to translate all the contents of a tuple or list, or all the values
         in a dictionary, just include the spec for the values.
 
+### Wrapping it up
 
-Each per argument translation specification is written to handle
-python arguments of any sort.  The 'TS Guidance xxx' documents
-that follow set out special capabilities that can be included in a per
-argument translation specification.  Such as understanding
-integers not as amounts but where each value 'stands for' a
-different meaning.  Or when only certain bits within an integer
-"stands for" a meaning, while other bits in the same integer are
-used as if integers with smaller maximum values.
+There is, of course, much more.  Everything left has to do with particular translation situations and the capabilities available for acting on them.  Those are documented online.  Check the links in the documentation for such as  "TS Guidance ..." and "TS Special Case". 
 
-        
+Documented there are new specific purpose translation capabilities, including the specific argspec guidance necessary to engage them.  For example, how to give names to flags as individual bit positions in an integer, how to connect integers with values that 'stand for' something else, and more. 
 
-            
-###           
-            
+Remember: any argument given to the translator is passed through unchanged if no translation specification has been written for it EXCEPT: When going from python to DBus and the introspection string has even one 'v' in it.  If that's the case, read [TS Special Case: Define Python To DBus Variants](https://github.com/hcoin/pydbus/wiki/TS-Special-Case:-Define-Python-To-DBus-Variants)  Whether by inattention to detail by dbus service publishers or a gap in the dbus specification, translation routines must be engaged in these situations.  There are defaults which take good guesses about how to format supplied python arguments without guidance from the dbus service as to what it is able to parse without error.  Certainly pydbus will send properly formatted messages in all cases.  But it is a fact that those service providers use a 'v' in their specifications, they are not prepared to parse any format, or expect integers to be unsigned, or packed in another order, or of another length, and more.
 
-     
-    Integers used as 'flags': packed collection of booleans and/or smaller integers:
-    
-        Why do this?  So a user can set a property, call a method or get a signal
-        with a simple name or collection of simple names when otherwise
-        the user would have to comprehend all manner of 'anding' and 'oring'
-        and otherwise keeping track of variables that are 'mask bits' and the 
-        like.
-        
-        If there are no special members indicating differently, the result is a
-        1 to 1 mapping of return values to pythonic (usually string) equivalents
-        described in detail above. However, including optional key/value pairs
-        changes the meaning as follows:
 
-        { '_is_bitfield' : True } changes the interpretation.
-        
-    Summary:
-        Guidance Translation Dictionary:
-        
-        { '_from_python_to_dbus' : True }  -> default is { <number stuff> , <label stuff> } 
-                                this changes guidance to { <label stuff> , <number stuff> }
-            Note: { '_<special_instruction>' : <setting> } is ALWAYS in that order.
-
-        Arguments python->dbus can be non-container, list with #namefornumber as ('namefornumber',number),
-            or dictionary.  Missing labels as keys presumed 0/False.
-                  
---
-     
-
-    
- 
-         
- 
-        
-    ------------------------------------------------------------------------------------
-    
