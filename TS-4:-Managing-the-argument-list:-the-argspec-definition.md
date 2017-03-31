@@ -58,3 +58,8 @@ A dataflow dictionary entry for this sort of argspec (previous document) might l
 { "property", argspec }
 
 Avoids syntax clutter, improving spec readability.
+
+### Adding arguments on the Python side:
+
+The above specification calls for an integer corresponding to the position of the argument in the list to be the key, with the value being the argspec translation guidance for what to do with it.  If the value for the key is -1, then the argument is added to the python side (only when using non-default named arguments, see the next section).  But the value of these added arguments never traverses the dbus.  The next section describes a way to specify default values for arguments.  The combination of those two features makes it possible to send to upper level code details such as the version number of the translation specification, dummy values for dbus services specified but unimplemented, and more.
+
