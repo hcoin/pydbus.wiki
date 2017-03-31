@@ -33,9 +33,7 @@ top_spec:
 
 dbus_key_spec:
 
-The argument to translation_spec MUST be a dictionary or 'None' or omitted
-(same as 'None').  The keys of the dictionary are the names of the methods,
-properties or signals for which translations are provided, but in two parts,
+ but in two parts,
 one for what to do when going from python to dbus, and another for when 
 going from dbus to python.  Most users understand a signal would only be
 going from dbus to python.  But those publishing dbus servers understand
