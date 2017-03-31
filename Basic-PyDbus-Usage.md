@@ -86,15 +86,16 @@ Generally speaking:
 `loop = GLib.MainLoop()  `  
 
 * Accessing Path SubFolders:
+
 `    from pydbus import SystemBus  `  
 `    from tests.nmdefines import PydbusNetworkManagerSpec,NM_DBUS_INTERFACE,NM_DBUS_INTERFACE_DEVICE  `  
 
 `bus=SystemBus()  `
 
-`#old C way`   
+`\old C way`   
 `nm=bus.get("org.freedesktop.NetworkManager",'Devices/0')["org.freedesktop.NetworkManager.Device"]  `  
 `print(str(nm.Capabilities) + ", "+str(nm.DeviceType))  `  
-`#7, 14`  
+`\7, 14`  
 
 `#pythonic way  `  
 `nm_trans=bus.get(NM_DBUS_INTERFACE,'Devices/0',translation_spec=PydbusNetworkManagerSpec)[NM_DBUS_INTERFACE_DEVICE]`    
@@ -106,3 +107,5 @@ Generally speaking:
 Help(object)
 
 is useful.
+
+_Copyright 2017 Quiet Fountain LLC. Document License Terms: GPL. Software License Terms: Lesser GPL. License details may be found in the project ReadMe file._
