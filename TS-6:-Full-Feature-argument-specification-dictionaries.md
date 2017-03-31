@@ -1,52 +1,183 @@
-
-
-
+## Argument Specification Guidance Dictionaries
       
-        Moving on Guidance Dictionaries:
-        
-        The most capable facility is when the guidance is a dictionary.
-        There is a basic most often used option, out of which many enhancements
-        can grow.  
-        
-        Arguments: old style lists, class instances or dictionaries?
-        
-        Much as the old style functions had foo(x,y) vs
-        the new foo(whatthatis=y,whatthisis=x) 
-        
-        By default, the methods and signals expect the arguments to
-        be in the order specified by the dbus service in use.  But:
+The previous sections documented argument specification capabilities available
+based on if the argument specification is a string or list or tuple.  So when it is:
 
-        if the pair:
-        
-        { '_dictkey' : 'name for what the argument in this position is for' }
-        is included, it is expected a single dictionary will be passed and returned
-        as the arguments with keys equal to the names in the pair above, and
-        values as the desired info to pass to the function.  It must be included
-        for all arguments if included once, or an exception is thrown.
-        
-        xor if the pair:
+1. A string: names the variable position, so that  
+   `myclass.x = 234`  
+   `myclass.y = 567`  
+   `myclass.z = 890`  
+   `myclass.x, myclass.y, myclass.z = path_object.method(myclass.x,myclass.y,myclass.z)`  
 
-        { '_attributename' : "attribute for this argument"} -- arguments will be passed as 
-                class instances where the attribute name will be associated with this argument
-                position.  It must be included for all arguments if included once,
-                or an exception is thrown.
+   becomes:
+
+   `myclass.data['x']=234`  
+   `myclass.data['y']=456`  
+   `myclass.data['z']=890`  
+   `path_object.method(myclass.data)`  
+
+1. A list or tuple:  for integers that 'stand for' something else so that  
+   `myclass.property = lookup_number_for['all good']  `  
+   `print(myclass.property2)  `  
+   `14`  
+
+   becomes:
+
+   `myclass.property = 'all good'`  
+   `print(myclass.property2)`  
+   `'what 14 means to me'`  
+
+    
+In fact, all the argument specification capabilities written in previous sections
+are translation readability convenience features.  The full capability of the per
+argument translation specification is delivered when using a dictionary as the
+translation guidance argspec, which is described here.  (Recap: An 'argspec' describes what to do with a particular argument position when used as either an argument or a return value for a particular named method, signal or property of a particular key for a specific dbus path).
+
+The following dictionary specification outlines all available translation options.  There are many further convenience and readability features, not least using the same argspec for setting and reading properties, and for method arguments which return values of the same sort. The details follow.
+
+The general form of the dictionary argspec is:
+
+`dictionary_argspec = { \<directive name\> : \<directive setting\> , ...`  
+                       `#Then one of the following two styles:`  
+                       `\<dbus value match info\> : \<how python should convert it\>, ...`  
+                       `#or`  
+                       `\<python value match info\> : \<how dbus wants to see it\>, ...`  
+                     `}`  
+        
+### 1. Argument format: default positional, named via dictionary, and class attributes.
+        
+To offer full python capability, Dbus translations must
+be able to offer users more than the default positional arguments.  Pydbus offers
+two other ways to define method and signal arguments (and add optional context to properties as well):  dictionary style and attribute style.
+
+1. Default: 'traditional' argument meaning by position in argument list.
+
+     By default, the methods and signals expect the arguments on the 'python side' of any dbus operation to
+     to be the usual list with the position of the argument in the list defining its purpose.  The DBus
+     side always uses positional arguments as defined by the dbus service spec. If this
+     is desired, nothing further need be added to the argspec translation guidance.
+
+1. Dictionary Style:
+
+        If the pair:
+        
+        `{ '_dictkey' : 'name for what the argument in this position is for' }`  
+
+        is included, it is expected a single dictionary argument will be passed and returned
+        on the python side no matter the number of arguments defined by the dbus service.
+        
+        In that single dictionary argument, the keys are the names given in the
+        above _dictkey pair, the values are what would have been in the
+        respective argument position had the default list style been used.
+
+        There are three benefits:  Giving the same name in a function call and function return
+        argspec will cause a data item to be passed to the method then updated automatically
+        upon return.  The other benefit is changes can be made to the dbus service or the
+        user's code regarding the number and purpose of the arguments to the method without
+        forcing refactoring of the user's code. Last, by using a dictionary instead of object
+        attributes to name arguments, related groups of arguments can be kept in one place
+        at arm's length from the method, akin to a 'structure' in other programming languages.
+        This can ease some database and other disk read/write issues.
+
+_        Note: If even one argument specification sets the dictionary style, the entire argument_
+        _list changes from the default list to the dictionary style._
+
+        
+1. Attribute Style:
+
+        If the argspec dictionary has the pair:
+
+`        { '_attributename' : "attribute for this argument"}`  
+
+        Only a single class instance is passed on the python side.  The arguments
+        to the dbus partner will be read from the object using the attribute
+        name above to identify the appropriate dbus argument position.
+
+        So:
+
+`        myclassinstance.x = dbus_path_object.method(myclassinstance.a,myclassinstance.b,myclassinstance.c)`  
+
+        becomes:
+
+`        dbus_path_object.method(myclassinstance)`  
+
+        Note: If even one argument specification set the '_attributename' style, the
+        entire argument list changes from the default list to the attribute style.
+
+        It is an error for _attributename and _dictkey both to appear anywhere in the
+        specifications for one argument list, or within the specification of one argument.
+
+        While, technically, this could be done for a property, the occasions to do so
+        seem few as there ever is only one argument.
                 
-        _attributename and _dictkey can't both appear in the same method or signal.
+The argument naming feature, combined with passing methods and signals classes or
+dictionaries instead of argument lists, makes it possible for the python
+programmer to not have to remember argument order.  It's also a boost to
+maintainability, since spec changes can be expressed in the translation guidance
+without disturbing established code.   
+
+Remember, all attributes of objects used in these calls that are not mentioned
+        in the guidance are ignored. In that way, complex objects upon which
+        many different dbus methods might offer services can use the same
+        instance.
+
+   
+### **Special Note for translating Methods**
         
-        While, technically, this could be done for a property, there seems little point
-        as there ever is only one argument.
-                
-        This feature, combined with passing methods and signals classes or
-        dictionaries instead of argument lists makes it possible for the python
-        programmer to not have to remember argument order.  It's also a boost to
-        maintainability, since spec changes can be expressed in the translation guidance
-        without disturbing established code.
+Only when using the "_attributename" style 
+calling procedure in the guidance on BOTH the call side and the
+        return side of a method call, will the same object will be populated by the
+        return call as was passed to the method.  This is the default.
+
+The idea being if the same attribute name
+appears in both guidance structures associating (probably different)
+argument positions to the same name, the return call value will replace
+the value used on the way in. If the names differ, the return side of a method
+call will add/update other attributes to that object.
+
+Only when using the "_dictkey" style calling procedure the default is
+that a NEW dictionary will be returned to hold the responses to a method call.
+
+HOWEVER: If the pair 
+
+`        {"_new_return_instance" : False }`  
+
+appears in the guidance for a method call on both the call side
+specification AND the return side, the dictionary or object passed
+as an argument on the call side will be populated by the return values.
+
+If the pair 
+
+`        {"_new_return_instance" : True }`  
+
+appears in the guidance on either the calling or returning
+argument spec, the response to a method call will be a new dictionary or a 
+new class with only the return values as keys / attributes respectively.
         
- However,
-        if the dictionary has certain specific members, it is interpreted very differently
-        as follows:
+Of course, if using the traditional list of arguments on either side
+of a method call, or not matching attribute / dict style arguments
+then the _new_return_instance will be treated as False, even if
+it is otherwise specified.
         
-        -------------------
+This feature has no meaning for signals or properties, since
+these are ever only sending information one way per call.
+        
+      
+### Default Values for Named Arguments
+
+In order to duplicate the python capability of defaults in the case named
+variables do not appear in a dictionary or as an attribute in the information
+passed in on the python side, the argument dictionary pair 
+        
+`        { "_default" : <whatever> }`  
+        
+Will cause the missing argument to be added by pydbus with the default named in the pair as the value.
+Otherwise, arguments specified in the translation but missing when used are defaulted to None (which is usually an error on the dbus). 
+
+This is useful for maintaining the functioning of legacy code when new
+arguments are added to dbus keys that older code does not supply.
+
+
      
     Integers used as 'flags': packed collection of booleans and/or smaller integers:
     
@@ -70,19 +201,6 @@
                                 this changes guidance to { <label stuff> , <number stuff> }
             Note: { '_<special_instruction>' : <setting> } is ALWAYS in that order.
 
-        Argument Passing Format Control:
-
-        Default: In order as published in introspection string and service spec. 
-                Best for properties. 
-            XOR
-            So users don't have to manage what argument goes in which position:
-        { '_dictkey' : 'name for what the argument in this position is for' } --> arguments will
-            be passed as dictionaries, use the above as the key for this bitfield.
-            XOR
-        { '_attributename' : "attribute for this argument"} -- arguments will be passed as 
-                class instances where this attribute name's value will be associated with
-                this argument position.
-
         Arguments python->dbus can be non-container, list with #namefornumber as ('namefornumber',number),
             or dictionary.  Missing labels as keys presumed 0/False.
                   
@@ -90,81 +208,7 @@
      
 
     
-    Tuples, Lists and Dictionary  (Container) guidance arguments:
-        
-        In these cases, the shorthand guidance described above is not available. The
-        guidance for dealing with an argument that is a container must be in dictionary form.
-        
-        
-        as ever, to give the argument a name, the
-        { "_dictkey" : "argpositionname" } xor
-        { "_attributename" : "argpositionname" } 
-         pair is available, but only at the top level per argument.
-         
-        Remember, if you use it once, you have to use it for every argument position and
-        from then on all use of the method, signal or property will have exactly one
-        argument that is a dictionary with <name>:<value pairs.
-        
-        Python supports arguments identified by position, name or a combination.
-        The initial release of this package supports either all names, or an
-        arg tuple.
-        
-        In order to duplicate the python capability of defaults in the case named
-        variables do not appear, the pair 
-        
-        { "_default" : <whatever> }
-        
-    
-        Will be used for the value whenever the associated name (as either dict item
-        or attribute) is not included in the python to dbus arg list. If no default
-        appears, None is used (which is usually an error on the dbus). This also
-        will be useful for maintaining the functioning of legacy code when new
-        arguments are added to dbus keys that older code does not supply.
-        
-        Likewise, to pass information like version numbers or other constants
-        from dbus to python (info in addition to whatever the dbus sent) use
-        -1 as the argument position from dbus to python, this value
-        will be included in the structure passed to python under the related
-        _dictkey or _attributename though it never appear in the info frorm dbus.
-    
-    ONLY FOR METHOD CALLS:
-        If using { "_attributename" : "attribute name for arg position" } object
-        style calling procedure in the guidance on BOTH the call side and the
-        return side of a method call, the same object will be populated by the
-        return call as was passed to the method.  If the same attribute name
-        appears in both guidance structures associating (probably different)
-        argument positions to the same name, the return call value will replace
-        the value used on the way in. Otherwise the return side of a method
-        call will add/update other attributes to that object. UNLESS the pair 
-        {"_new_return_instance" : False } appears in the guidance.  (Remember,
-        all attributes of objects used in these calls that are not mentioned
-        in the guidance are ignored. In that way, complex objects upon which
-        many different dbus methods might offer services can use the same
-        instance.
-        
-        If using { "_dictkey" : 'key name' } object style instead of attribute
-        based above, a NEW dictionary will be returned to hold the responses
-        to a method call UNLESS: {"_new_return_instance" : True } appears
-        in the guidance.  If True, the dictionary provided to the outbound
-        call will be updated with the return values-- if the name provided
-        for an argument is the same on the way in as out, or otherwise
-        exists in the dictionary if not used by the dbus call, it will be
-        updated on the way out. Otherwise it will be created.
-        
-        Remember: The default for objects is to retain them across
-        method calls, the default for dictionaries is to make a new
-        one on the return side.  This pair must be specified in at
-        least one argument position to take effect. Any 'True' value
-        takes precedence over any False value found among the arguments.
-        
-        Of course, if using the traditional list of arguments on either side
-        of a method call, or not matching attribute / dict style arguments
-        then the _new_return_instance will be treated as False, even if
-        it is otherwise specified.
-        
-        This feature has no meaning for signals or properties, since
-        these are ever only sending information one way per call.
-        
+ 
          
  
         
