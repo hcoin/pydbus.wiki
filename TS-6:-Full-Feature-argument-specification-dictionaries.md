@@ -31,7 +31,9 @@ when the argument specification is a string or list or tuple.  So when it is:
 In fact, all the argument specification capabilities written in previous sections
 are translation readability convenience features.  The full capability of the per
 argument translation specification is delivered when using a dictionary as the
-translation guidance argspec, which is described here.  (Recap: An 'argspec' describes what to do with a particular argument position when used as either an argument or a return value for a particular named method, signal or property of a particular key for a specific dbus path).
+translation guidance argspec, which is described here.  
+
+(Recap: An 'argspec' describes what to do with a particular argument position when used as either an argument or a return value for a particular named method, signal or property of a particular key for a specific dbus path).
 
 The following dictionary specification outlines all available translation options.  There are many further convenience and readability features, not least using the same argspec for setting and reading properties, and for method arguments which return values of the same sort. The details follow.
 
