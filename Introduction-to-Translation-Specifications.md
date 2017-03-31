@@ -1,4 +1,4 @@
-_This document assumes you are familiar with ['Basic Python D-Bus Usage'](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage), and that you've looked over some translation specifications just in an overview way before proceeding here_
+_This document assumes you are familiar with ['Basic Python D-Bus Usage'](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage), and that you've looked over some translation specifications just in an overview way before proceeding here._
 
 # The Translation Guidance Specification
 
