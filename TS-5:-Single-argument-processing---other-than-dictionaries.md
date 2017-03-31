@@ -1,9 +1,12 @@
-Here defined is the 'main work' of the translation module: What to do with
+This document begins the seemingly 'main work' of the translation module: What to do with
 a particular argument in a call with possibly other arguments, to a method,
 signal, or a property, knowing whether the direction of the data is to or
 from python re: dbus traffic.  These are the values of the dictionary keys
 <argspec> in the previous section, they provide translation guidance, just called 'guidance' below.
-    
+
+Everything in this document is a convenience readability shorthand that accomplishes a subset
+of what a full translation dictionary argument specification (described in the next document) can do.
+
 **_NOTE: If the direction of data is from python to dbus, and the introspection_**
 **_string contains a 'v', be sure to read "Special Cases 2" below after_**
 **_reading the main definition._**
