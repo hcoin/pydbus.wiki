@@ -1,7 +1,7 @@
 ## Argument Specification Guidance Dictionaries
       
 The previous sections documented argument specification capabilities available
-based on if the argument specification is a string or list or tuple.  So when it is:
+when the argument specification is a string or list or tuple.  So when it is:
 
 1. A string: names the variable position, so that  
    `myclass.x = 234`  
