@@ -1,25 +1,108 @@
- The project begins with reading through the pydbus translation specification in the file whose name is the D-Bus service in the PyDBus translations sub folder.  This will either be documented and readable enough to be complete for that service, or it may be very minimally documented, noting only those details needed to understand the typical D-Bus server specifications from a PyDBus standpoint.  From there, read "Basic PyDBus Usage" and that should be enough to succeed.
-If your need is met by the roster below, you need understand only the base PyDBus documentation to proceed:In order to enable 'fully pythonic' capabilities:
+### Getting Started:
+The project of 'native python' access to dbus services begins with reading through the pydbus translation specification in the file whose name is the D-Bus service path of interest in the PyDBus translations sub folder.  How to reference that file and begin using that file in programs is described here.
 
-1. Enable the 'pythonic translation' at runtime when specifying the D-Bus path of interest.
-1. Use a standard translation for the D-Bus path already published in the PyDBus translation sub-directory, or use a translation spec provided by the user when setting up access to the D-Bus path.  (Feel free to submit translation specs for widely published D-Bus services for inclusion!)
+Pydbus allows for a translation structure for each dbus service
+string, e.g. 'org.freedesktop.NetworkManager.Device'.  Each translation
+structure is a dictionary describing everything necessary to express the dbus service as if it was written from the ground up in python.  It may contain custom functions in complex cases or when a collection of arguments for a dbus method or signal, or even property, is best represented as an instance of a python class.
+
+If no such file is found, then either the native pydbus untranslated system was enough to make the service appear as if it was written in python in the first place, or there is no translation spec as yet for that service.  Writing a translation specification often can be a short effort, look a few of them over then read [Introduction To Translation Specifications](https://github.com/hcoin/pydbus/wiki/Introduction-to-Translation-Specifications). If you write one, and it is for a published dbus service, consider submitting it here for publication so everyone can use it.
+
+The translation guidance specification file will either be documented and readable enough to be complete for that service, or it may be very minimally documented, noting only those details needed to understand the typical D-Bus server specifications from a PyDBus standpoint.  From there, read through this "Basic PyDBus Usage" and that should be enough to succeed.
+
+If your need is met by the roster below, you might be able to skip everything to do with pythonic translation files. It's worth a check.  
+
 
 * D-Bus services expressed as properties that accept/return a format fixed not at call time but when programming.
-* Signals and methods that use only positional arguments.
-* Only make calls to D-Bus methods or publish signals that do not permit variant arguments (arguments whose format is specified at call time)
-* Do not use tuples or lists with strings describing a state or condition but instead integers causing the user to maintain information about what each 'means'.
-* Do not use separately named attributes for related boolean flags, smaller integers, but instead expect the user to manage the correct bits within a larger integer.
+* Signals and methods would not benefit from named arguments, they use only positional arguments.
+* Only make calls to D-Bus methods or publish signals that do not permit variant arguments (arguments whose format is specified at call time --whether or not it's known at programming time how it will be used.)
+* Do not use integers for anything other than amounts.  Not describing a state or condition forcing the user to maintain information about what each number 'means'.
+* Do not use an integer to mean more than one thing.  So, no 'bit position X means Y is active'.  No 'these bits are a number from x to y, those bits are flags, these two are another number' etc.
 * Do not use classes that represent within one instance more than one argument to or from a D-Bus server.
 * Uses only arguments that can be expressed as basic python tuples, dicts, lists, string, ints, booleans and doubles.
-* Accept writing 'one of' code necessary to convert a collection of D-Bus-formatted arguments to/from python classes.
+* Accept writing 'one of' code necessary to convert D-Bus-formatted arguments to/from 'the right endian-ness', 'the right signed/unsigned', 'the right byte count', or merge them to/from python classes.
 
+**To activate translation services and begin programming, read on:**
 
- ` from pydbus.bus import SystemBus`
+Summary: If the translation specification for the bus name is in the translation folder:
+
+ ` from pydbus.bus import SystemBus # or SessionBus`
   `bus=SystemBus()  # or SessionBus() `
-  `xx=bus.get(...usual arguments...,translation_spec=True)`
-  `#any use of xx will need only python standard classes and variables.`
-  
-If you want to understand how the translation treats the particular
-service you want to use, read the file whose name is the dbus path
-(e.g. 'org.freedesktop.ServiceIWant') in the 'translations' directory
-beneath this pydbus code.
+  `proxy_for_dbus_object=bus.get(<bus name>,<object path>,translation_spec=True)`
+  `#any use of proxy_for_dbus_object will need only python standard classes and variables.`
+
+If the translation specification will be passed at setup time:
+
+ ` from pydbus.bus import SystemBus # or SessionBus`
+  `bus=SystemBus()  # or SessionBus() `
+  `proxy_for_dbus_object=bus.get(<bus name>,<object path>,translation_spec=<translation guidance dict>)`
+  `#any use of proxy_for_dbus_object will need only python standard classes and variables.`
+
+After that, dbus service properties, methods and signals are native python properties and methods.  All the details necessary to succeed with pydbus and each service should be in the translation file spec for that service.
+
+Generally speaking:
+
+* If a dbus service publishes MyProperty, continuing the example above
+
+>>>proxy_for_dbus_object.MyProperty = 'Red'  #set the property.  
+>>>print(proxy_for_dbus_object.MyProperty)  #read the property.  
+Red  
+
+* If a dbus service publishes a method (function) called MyFunction continuing the example above and the translation spec supports named arguments:
+
+>>>object_instance = ClassICareAbout()  
+...  
+>>>proxy_for_dbus_object.MyFunction(object_instance)  
+
+If it does not support named arguments (boo!):
+
+>>> returnarg1, returnarg2 = proxy_for_dbus_object.MyFunction(object_instance.var1,object_instance.var2)
+
+* If a dbus service offers to send a signal, and the translation spec supports named arguments:
+
+def MySignalHandler(signal_object_instance):  
+    pass
+
+def ILikeToKeepTrackOfArgumentPositions(a,b,c):  
+   useful_object= MyClass(a,b,c)
+   pass  
+
+from gi.repository import GLib  
+proxy_for_dbus_object.onStateChanged = MySignalHandler   
+#replaces  
+#proxy_for_dbus_object.onStateChanged = ILikeToKeepTrackOfArgumentPositions  
+loop = GLib.MainLoop()  
+
+
+* Publishing A New Service:
+
+from gi.repository import GLib  
+proxy_for_dbus_object.onStateChanged = MySignalHandler   
+bus.publish("path.to.my.service",
+  MyFunction(),
+  ("Subfunction1", MyFunction()),
+  ("Subfunction2", MyFunction()),
+  ("Subfunction2/NextLevel", MyFunction())
+)
+loop = GLib.MainLoop()  
+
+* Accessing Path SubFolders:
+`    from pydbus import SystemBus  `
+`    from tests.nmdefines import PydbusNetworkManagerSpec,NM_DBUS_INTERFACE,NM_DBUS_INTERFACE_DEVICE  `
+
+`bus=SystemBus()  `
+
+`#old C way`  
+`nm=bus.get("org.freedesktop.NetworkManager",'Devices/0')["org.freedesktop.NetworkManager.Device"]  `
+`print(str(nm.Capabilities) + ", "+str(nm.DeviceType))  `
+`#7, 14`
+
+`#pythonic way  `
+`nm_trans=bus.get(NM_DBUS_INTERFACE,'Devices/0',translation_spec=PydbusNetworkManagerSpec)[NM_DBUS_INTERFACE_DEVICE]  `
+`print(str(nm_trans.Capabilities) + ", "+str(nm_trans.DeviceType))  `
+`#('NM_SUPPORTED', 'CARRIER_DETECT', 'IS_SOFTWARE'), GENERIC  `
+
+* As ever:
+
+Help(object)
+
+is useful.
