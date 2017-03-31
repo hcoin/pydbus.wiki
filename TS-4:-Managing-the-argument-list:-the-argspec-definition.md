@@ -2,16 +2,16 @@ Previous sections covered: loading translation specs per dbus path, identifying 
 
 ### Managing the argument list, the argspec format:
 
-    Note: when an argument to/from dbus is described as 'unchanged' below, take that
-    to mean 'what pydbus would have done had no translation been requested', not
-    'nothing'.  
+_Note: when an argument to/from dbus is described as 'unchanged' below, take that_
+_to mean 'what pydbus would have done had no translation been requested', not_
+_'nothing'_
 
-    Specifically: When flowing from dbus to python, what the GLib function
-    variant.unpack() creates is either passed unchanged through the translation process, or passed to these routines     
-    for translation then passing that on.  When flowing from python to dbus, 'unchanged' means whatever the Glib
-    Variant parser does with the to-dbus direction introspection string and the caller's arguments.  What the glib
-    library does in these functions is often correct, and on other occasions needs the attention of these
-    routines).
+_Specifically: When flowing from dbus to python, what the GLib function_
+_variant.unpack\(\) creates is either passed unchanged through the translation process, or passed to these routines_
+_for translation then passing that on.  When flowing from python to dbus, 'unchanged' means whatever the Glib's_
+_Variant parser does with the to-dbus direction introspection string and the caller's arguments (all ints are introspection 'i', not 'u' or byteswapped, or..).  If translation is active, it accepts those values as input.  What the glib_
+_library does in these functions is often correct, and on other occasions needs the attention of these_
+_routines)._
 
 The format for managing the argument list is same for all argument directions and for methods, properties and signals.
 
