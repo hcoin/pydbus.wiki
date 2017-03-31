@@ -22,75 +22,14 @@ the code itself is meant for the maintainers.
 With that, what follows is the specification for the translation structure
 understood by this package, described 'organicly' from general to detail:
 
+Describing whether and how to translate by levels:
+1. File organization / dbus paths
+1. The signal, method or property keys and dataflow direction in use per path
+1. For each key, call type and dataflow direction: the number of arguments and whether or not to translate some, none or all of them.
+1. For each specific argument to be translated: whether to name it, what part of the introspection string (data format definition) dbus thinks it should match, whether to translate some or only part of it, whether to call user defined translation functions or built-in translation capabilities.
+1. Guidance sections describing different built-in often used specific translation choices.
+1. Special Cases
 
-
-
-top_spec:
-
-
-
-
-
-dbus_key_spec:
-
-
-The above is implemented in the __init__ code in PydbusCPythonTranslator 
-
----------------------------------------------
-
-
-Note: when an argument to/from dbus is described as 'unchanged' below, take that
-to mean 'what pydbus would have done had no translation been requested', not
-'nothing'.  That is: When flowing from dbus to python, what the GLib
-variant.unpack() created.  When flowing from python to dbus, Whatever the Glib
-Variant parser does with the to dbus direction introspection string and the
-caller's arguments.
-
-The format for the variables:
-
-  to_dbus_dict_described_below, from_dbus_dict_described_below, and
-  property_dbus_dict_describied_below named above  
-  
-  are at the time of this writing the same. 
-  
-per_key_use_type_arg_position_spec:
-  
-  Here, knowing the dbus path, and the key name of interest in the path,
-  and whether we are reacting to arguments passing to the dbus for a method,
-  from the dbus relating to a method, and etc for property and signal: we
-  describe what is to be done, if anything, to each of the arguments named
-  in the specification of that call. It is a dictionary with
-  case insensitive strings matching the desired dbus 'key' name (e.g. 'AddConnection')
-  with values as follows:
-
-  
-      None - does not examine or alter the arguments flowing
-              to or from the dbus, the same as if the method..,
-              signal..,property keys were omitted. Omitting a key
-              name altogether is the same as including it with a
-              value of None.
-    
-      A dictionary - as follows:
-          { <zero based number indicating the argument from left
-             to right to translate>  :  <translation guidance>, #value described below
-            ... }
-           so { 1 : single_argument_translation_guidance } would leave arguments
-           0, 2 and up unchanged, and would use 'single_argument_translation_guidance'
-           defined below, to manage the translation.
-           
-      A list or tuple is a convenience for the dictionary
-          { list_index : list_content_at_index }
-               
-      Anything other than None or a dictionary, call it 'convenience':
-          the same as if passed:
-          { 0 : convenience }
-          this, as there are basic translations that do not call for dictionaries.
-          In other words, defined 'convenience' can be replaced with any
-          single_argument_translation_spec described below other than the dictionary
-          type.  This is included as so many dbus arguments are single valued simple
-          number <-> string mappings it makes for better readability.
-          
--------------------------------------
 
 per_arg_translation_spec:
 
