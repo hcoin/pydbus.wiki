@@ -20,23 +20,23 @@ python to dbus are the return values FROM the method. So, the data flow is rever
 
 The allowed key : value pairs in the dataflow level dictionary are:
 
-`{ 'method_py_to_dbus': to_dbus_method_dict_described_below,`  
+`{ 'method_py_to_dbus': to_dbus_method_argspec_described_below,`  
   `#used when calling a method or publishing a reply`  
 
-  `'method_dbus_to_py': from_dbus_method_dict_described_below,`  
+  `'method_dbus_to_py': from_dbus_method_argspec_described_below,`  
   `#used to process method return values or accept published method arguments`  
 
-  `'signal_dbus_to_py': from_dbus_signal_dict_described_below,`  
+  `'signal_dbus_to_py': from_dbus_signal_argspec_described_below,`  
   `#used to accept information when receiving a signal`  
 
-  `'signal_py_to_dbus': to_dbus_signal_dict_described_below,  `  
+  `'signal_py_to_dbus': to_dbus_signal_argspec_described_below,  `  
   `#used when sending a published signal`  
   
-  `'property': property_dbus_dict_describied_below`  
+  `'property': property_dbus_argspec_described_below`  
   `#used both for setting and reading a property`  
 
-  `'property_dbus_to_py': from_dbus_property_dict_described_below`  
-  `'property_py_to_dbus': to_dbus_property_dict_described_below`  
+  `'property_dbus_to_py': from_dbus_property_argspec_described_below`  
+  `'property_py_to_dbus': to_dbus_property_argspec_described_below`  
    `#used in rare cases when a property needs a different set and get translation`  
   `}`  
 
@@ -44,6 +44,8 @@ Note: In the rare case there is a need for a different spec for when
 getting and another for setting a property, the keys: property_dbus_to_py
 and property_py_to_dbus can be specified, and if so, they override any
 value set in property.
+
+All the ...argspec... objects mentioned above as values follow the same specification, described in the next section.
 
 It is often the case that a dbus service does not offer properties or signals or methods.
 There need only be entries for offered services.
@@ -76,4 +78,4 @@ would print a string describing the connectivity (only if the \<argspec...\> is 
 
 would print an integer.
 
-The next section describes whether to translate none, some or all of the arguments flowing across the dbus: the argspec section.
+The next section describes whether to translate none, some or all of the arguments flowing across the dbus in a particular direction for a particular key : the argspec section.
