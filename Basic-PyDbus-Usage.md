@@ -25,17 +25,17 @@ If your need is met by the roster below, you might be able to skip everything to
 
 Summary: If the translation specification for the bus name is in the translation folder:
 
- ` from pydbus.bus import SystemBus # or SessionBus`
-  `bus=SystemBus()  # or SessionBus() `
-  `proxy_for_dbus_object=bus.get(<bus name>,<object path>,translation_spec=True)`
-  `#any use of proxy_for_dbus_object will need only python standard classes and variables.`
+ ` from pydbus.bus import SystemBus # or SessionBus  `  
+  `bus=SystemBus()  # or SessionBus()  `  
+  `proxy_for_dbus_object=bus.get(<bus name>,<object path>,translation_spec=True)`  
+  `#any use of proxy_for_dbus_object will need only python standard classes and variables.`  
 
 If the translation specification will be passed at setup time:
 
- ` from pydbus.bus import SystemBus # or SessionBus`
-  `bus=SystemBus()  # or SessionBus() `
-  `proxy_for_dbus_object=bus.get(<bus name>,<object path>,translation_spec=<translation guidance dict>)`
-  `#any use of proxy_for_dbus_object will need only python standard classes and variables.`
+ ` from pydbus.bus import SystemBus # or SessionBus`  
+  `bus=SystemBus()  # or SessionBus() `  
+  `proxy_for_dbus_object=bus.get(<bus name>,<object path>,translation_spec=<translation guidance dict>)`  
+  `#any use of proxy_for_dbus_object will need only python standard classes and variables.`  
 
 After that, dbus service properties, methods and signals are native python properties and methods.  All the details necessary to succeed with pydbus and each service should be in the translation file spec for that service.
 
@@ -43,63 +43,63 @@ Generally speaking:
 
 * If a dbus service publishes MyProperty, continuing the example above
 
->>>proxy_for_dbus_object.MyProperty = 'Red'  #set the property.  
->>>print(proxy_for_dbus_object.MyProperty)  #read the property.  
-Red  
+`>>>proxy_for_dbus_object.MyProperty = 'Red'  #set the property.  `  
+`>>>print(proxy_for_dbus_object.MyProperty)  #read the property.  `  
+`Red  `  
 
 * If a dbus service publishes a method (function) called MyFunction continuing the example above and the translation spec supports named arguments:
 
->>>object_instance = ClassICareAbout()  
-...  
->>>proxy_for_dbus_object.MyFunction(object_instance)  
+`>>>object_instance = ClassICareAbout()  `  
+`#...  `  
+`>>>proxy_for_dbus_object.MyFunction(object_instance)  `  
 
-If it does not support named arguments (boo!):
+`#If it does not support named arguments (boo!):`  
 
->>> returnarg1, returnarg2 = proxy_for_dbus_object.MyFunction(object_instance.var1,object_instance.var2)
+`>>> returnarg1, returnarg2 = proxy_for_dbus_object.MyFunction(object_instance.var1,object_instance.var2)`  
 
 * If a dbus service offers to send a signal, and the translation spec supports named arguments:
 
-def MySignalHandler(signal_object_instance):  
-    pass
+`def MySignalHandler(signal_object_instance):  `  
+    `pass`  
 
-def ILikeToKeepTrackOfArgumentPositions(a,b,c):  
-   useful_object= MyClass(a,b,c)
-   pass  
+`def ILikeToKeepTrackOfArgumentPositions(a,b,c):  `  
+   `useful_object= MyClass(a,b,c)`  
+   `pass  `  
 
-from gi.repository import GLib  
-proxy_for_dbus_object.onStateChanged = MySignalHandler   
-#replaces  
-#proxy_for_dbus_object.onStateChanged = ILikeToKeepTrackOfArgumentPositions  
-loop = GLib.MainLoop()  
+`from gi.repository import GLib  `  
+`proxy_for_dbus_object.onStateChanged = MySignalHandler   `  
+`#replaces  `  
+`#proxy_for_dbus_object.onStateChanged = ILikeToKeepTrackOfArgumentPositions  `  
+`loop = GLib.MainLoop()  `  
 
 
 * Publishing A New Service:
 
-from gi.repository import GLib  
-proxy_for_dbus_object.onStateChanged = MySignalHandler   
-bus.publish("path.to.my.service",
-  MyFunction(),
-  ("Subfunction1", MyFunction()),
-  ("Subfunction2", MyFunction()),
-  ("Subfunction2/NextLevel", MyFunction())
-)
-loop = GLib.MainLoop()  
+`from gi.repository import GLib  `  
+`proxy_for_dbus_object.onStateChanged = MySignalHandler   `  
+`bus.publish("path.to.my.service",`  
+  `MyFunction(),`  
+  `("Subfunction1", MyFunction()),`  
+  `("Subfunction2", MyFunction()),`  
+  `("Subfunction2/NextLevel", MyFunction())`  
+`)`  
+`loop = GLib.MainLoop()  `  
 
 * Accessing Path SubFolders:
-`    from pydbus import SystemBus  `
-`    from tests.nmdefines import PydbusNetworkManagerSpec,NM_DBUS_INTERFACE,NM_DBUS_INTERFACE_DEVICE  `
+`    from pydbus import SystemBus  `  
+`    from tests.nmdefines import PydbusNetworkManagerSpec,NM_DBUS_INTERFACE,NM_DBUS_INTERFACE_DEVICE  `  
 
 `bus=SystemBus()  `
 
-`#old C way`  
-`nm=bus.get("org.freedesktop.NetworkManager",'Devices/0')["org.freedesktop.NetworkManager.Device"]  `
-`print(str(nm.Capabilities) + ", "+str(nm.DeviceType))  `
-`#7, 14`
+`#old C way`   
+`nm=bus.get("org.freedesktop.NetworkManager",'Devices/0')["org.freedesktop.NetworkManager.Device"]  `  
+`print(str(nm.Capabilities) + ", "+str(nm.DeviceType))  `  
+`#7, 14`  
 
-`#pythonic way  `
-`nm_trans=bus.get(NM_DBUS_INTERFACE,'Devices/0',translation_spec=PydbusNetworkManagerSpec)[NM_DBUS_INTERFACE_DEVICE]  `
-`print(str(nm_trans.Capabilities) + ", "+str(nm_trans.DeviceType))  `
-`#('NM_SUPPORTED', 'CARRIER_DETECT', 'IS_SOFTWARE'), GENERIC  `
+`#pythonic way  `  
+`nm_trans=bus.get(NM_DBUS_INTERFACE,'Devices/0',translation_spec=PydbusNetworkManagerSpec)[NM_DBUS_INTERFACE_DEVICE]`    
+`print(str(nm_trans.Capabilities) + ", "+str(nm_trans.DeviceType))  `  
+`#('NM_SUPPORTED', 'CARRIER_DETECT', 'IS_SOFTWARE'), GENERIC  `  
 
 * As ever:
 
