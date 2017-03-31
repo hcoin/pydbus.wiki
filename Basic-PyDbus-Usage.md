@@ -107,5 +107,3 @@ Generally speaking:
 Help(object)
 
 is useful.
-
-_Copyright 2017 Quiet Fountain LLC. Document License Terms: GPL. Software License Terms: Lesser GPL. License details may be found in the project ReadMe file._
