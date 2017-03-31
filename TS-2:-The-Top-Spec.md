@@ -19,10 +19,11 @@ Which contains:
 
 The argument to translation_spec MUST be a dictionary or 'None' or omitted
 (same as 'None').  The keys of the dictionary are the names of the methods,
-properties or signals for which translations are provided,
+properties or signals for which translations are provided, one entry no matter
+the same name be used for any combination of signal, method or property.
 
-For each dbus path, we see too often the same name used as a key for method, property or
-signal. So the top level dictionary value associated with each specific
-dbus 'key' name has but one entry per key name, no matter how often it is re-used.
+If you are creating a dbus service, think twice about using the same name for these things.
 
 The next level of spec is the dataflow dictionary.
+
+
