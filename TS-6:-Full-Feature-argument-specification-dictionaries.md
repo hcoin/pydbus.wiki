@@ -32,7 +32,7 @@ The full capability of the per
 argument translation specification is delivered when using a dictionary as the
 translation guidance argspec follows.  
 
-(Recap: An 'argspec' describes what to do with a particular argument position when used as either an argument or a return value for a particular named method, signal or property of a particular key for a specific dbus path e.g. y in bdus_path_object.key_that_object_publishes(x,y,z).
+(Recap: An 'argspec' describes what to do with a particular argument position when used specifically as an argument or as a return value for a particular named method, signal or property of a particular key for a specific dbus path e.g. y in bdus_path_object.key_that_object_publishes(x,y,z).
 
 The following dictionary specification outlines all available translation options.  There are many further convenience and readability features, not least using the same argspec for setting and reading properties, and for method arguments which return values of the same sort. The details follow.
 
