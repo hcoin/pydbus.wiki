@@ -61,67 +61,69 @@ two other ways to define method and signal arguments (and add optional context t
 
 1. Dictionary Style:
 
-        If the pair:
+    If the pair:
         
-        `{ '_dictkey' : 'name for what the argument in this position is for' }`  
+    `{ '_dictkey' : 'name for what the argument in this position is for' }`  
 
-        is included, it is expected a single dictionary argument will be passed and returned
-        on the python side no matter the number of arguments defined by the dbus service.
+    is included, it is expected a single dictionary argument will be passed and returned
+    on the python side no matter the number of arguments defined by the dbus service.  That all the 
+    arguments for this key have no conflicting settings.
         
-        In that single dictionary argument, the keys are the names given in the
-        above _dictkey pair, the values are what would have been in the
-        respective argument position had the default list style been used.
+    In that single dictionary argument, the keys are the names given in the
+    above _dictkey pairs for each argspec position, the values are what would have been in the
+    respective argument position had the default list style been used.
 
-        There are three benefits:  Giving the same name in a function call and function return
-        argspec will cause a data item to be passed to the method then updated automatically
-        upon return.  The other benefit is changes can be made to the dbus service or the
-        user's code regarding the number and purpose of the arguments to the method without
-        forcing refactoring of the user's code. Last, by using a dictionary instead of object
-        attributes to name arguments, related groups of arguments can be kept in one place
-        at arm's length from the method, akin to a 'structure' in other programming languages.
-        This can ease some database and other disk read/write issues.
+    There are three benefits:  Giving the same name in a function call and function return
+    argspec will cause a data item to be passed to the method then updated automatically
+    upon return.  The other benefit is changes can be made to the dbus service or the
+    user's code regarding the number and purpose of the arguments to the method without
+    forcing refactoring of the user's code. Last, by using a dictionary instead of object
+    attributes to name arguments, related groups of arguments can be kept in one place
+    at arm's length from the method, akin to a 'structure' in other programming languages.
+    This can ease some database and other disk read/write issues.
 
-_        Note: If even one argument specification sets the dictionary style, the entire argument_
-        _list changes from the default list to the dictionary style._
+   _Note: If even one argument specification sets the dictionary style, the entire argument_
+   _list changes from the default list to the dictionary style._
 
         
 1. Attribute Style:
 
-        If the argspec dictionary has the pair:
+    If the argspec dictionary has the pair:
 
-`        { '_attributename' : "attribute for this argument"}`  
+   `{ '_attributename' : "attribute for this argument"}`  
 
-        Only a single class instance is passed on the python side.  The arguments
-        to the dbus partner will be read from the object using the attribute
-        name above to identify the appropriate dbus argument position.
+    Only a single class instance is passed on the python side.  The arguments
+    to the dbus partner will be read from the object using the attribute
+    name above to identify the appropriate dbus argument position.
 
-        So:
+    So:
 
-`        myclassinstance.x = dbus_path_object.method(myclassinstance.a,myclassinstance.b,myclassinstance.c)`  
+   `myclassinstance.x = dbus_path_object.method(myclassinstance.a,myclassinstance.b,myclassinstance.c)`  
 
-        becomes:
+    becomes:
 
-`        dbus_path_object.method(myclassinstance)`  
+   `dbus_path_object.method(myclassinstance)`  
 
-        Note: If even one argument specification set the '_attributename' style, the
-        entire argument list changes from the default list to the attribute style.
+    Note: If even one argument specification sets the '_attributename' style, the
+    entire argument list changes from the default list to the attribute style.
 
-        It is an error for _attributename and _dictkey both to appear anywhere in the
-        specifications for one argument list, or within the specification of one argument.
+    It is an error for _attributename and _dictkey both to appear anywhere in the
+    specifications for one argument list, or within the specification of one argument.
 
-        While, technically, this could be done for a property, the occasions to do so
-        seem few as there ever is only one argument.
+    While, technically, this could be done for a property, the occasions to do so
+    seem few as there ever is only one argument.
                 
-The argument naming feature, combined with passing methods and signals classes or
-dictionaries instead of argument lists, makes it possible for the python
+The argument naming feature, combined with passing class instances to methods and signals (or
+dictionaries instead of argument lists), makes it possible for the python
 programmer to not have to remember argument order.  It's also a boost to
-maintainability, since spec changes can be expressed in the translation guidance
-without disturbing established code.   
+maintainability, since service spec changes can be expressed in the translation guidance
+and translation spec without disturbing established code, or code able to run on
+different versions of the service.   
 
 Remember, all attributes of objects used in these calls that are not mentioned
         in the guidance are ignored. In that way, complex objects upon which
         many different dbus methods might offer services can use the same
-        instance.
+        instance so long as the attributes names don't conflict.
 
    
 ### **Special Note for translating Methods**
@@ -196,7 +198,7 @@ Each argument presents to the translator with an initial value, and the portion 
 
 _**Unless specifically stated otherwise below, the translation routines pass the data as presented along without change.**_
 
-When the argument is a string, or a boolean, or otherwise have but one representation on both the dbus side and the python side, there is no need to provide any further detail.  However, there are the following capabilities for the other situations:
+When the argument is a string, or a boolean, or otherwise have but one representation on both the dbus side and the python side, there is no need to provide any further detail (unless condensing several arguments into or from a new object instance, see below).  However, there are the following capabilities for the other situations:
 
 * When the argument is a list or tuple
 
@@ -205,7 +207,7 @@ Absent any further direction, when a list ('array' in dbus parlance) appears as 
 `        { "_container" : < another entire per_arg_translation_spec > }`  
 
 appears, this will cause the given whole new argspec translation specification to be applied to every element
-of the container.  The introspection string passed along will reflect only the container contents.  The secondary argument specification is formatted exactly as is this, but any directives to do with argument format are ignored.
+of the container.  The introspection string passed along will reflect only the container contents.  The secondary argument specification is formatted exactly as is this, but any directives to do with argument format are ignored. This can be nested to any necessary depth.
 
 The resulting argument will be a container of the same
 sort the argument was, in the same order.
@@ -223,14 +225,23 @@ If there is a translation activity to be applied to the keys of a dictionary arg
 `        { "_container_keys" : < another entire per_arg_translation_spec > }`  
 
 Will apply the named guidance to the keys of the dictionary, while applying
-the "_container" to the values.  If it is not desired to translate the values
-in this case, omit the "_container" entry.
+the argspec named in "_container" to the values.  If it is not desired to translate the values
+but only the keys, omit the "_container" entry.    
+
+The introspection string passed along to the key translation argspec will be just that of the key value in the dictionary, likewise the value/container argspec will be passed the string covering just the values.
+
+Some may notice there is no facility to operate on the keys and values as a pair.  There is, in the form of user supplied functions, see below.  Any other approach seemed, 'unpythonic' as it were.
+
+**Convenience and Readability Feature:**
+
+At a level the translation writer expects a container argument (tuple, list, dict) to appear for translation, and the argument specification at that point is one of the convenience shorthand features described at the top of this document, the translator will act as though:
+
+     `{ "_container" : <whatever was there that wasn't a dictionary> }`
+
+was written.  That is, the shorthand will be applied to each member of a list or tuple, and the values if a dictionary.  So, if the plan is to translate all the contents of a tuple or list, or all the values
+        in a dictionary, just include the spec for the values.
 
 
- A tuple if a tuple, a list if a list, a dictionary if a dictionary.
-And in the case of lists and tuples
- A tuple if a tuple, a list if a list, a dictionary if a dictionary.
-And in the case of lists and tuples
 Each per argument translation specification is written to handle
 python arguments of any sort.  The 'TS Guidance xxx' documents
 that follow set out special capabilities that can be included in a per
@@ -240,39 +251,131 @@ different meaning.  Or when only certain bits within an integer
 "stands for" a meaning, while other bits in the same integer are
 used as if integers with smaller maximum values.
 
-Unless stated explicitly otherwise, 
+        
+### Calling User or Standard Translation Functions
 
+So far, there's a way to pass an argument through without change, or optionally, do
+translation work on it if it is an integer that means something else, or optionally,
+work on the contents of a list or tuple dictionary values and/or dictionary keys.
+    
+What if it is something else?  For example, an integer that needs to be
+packed or unpacked as an internet address? Or some other translation function
+that can do all it needs to do using one argument?
+    
+If key,value pair: 
+        
+`        { '_match_to_function' : True } ` 
 
-The pair:
+exists in the translation dictionary for an argument, any other routines that could have changed the argument are ignored, and the following processing replaces it:
 
-`        { "_container" : < another entire per_arg_translation_spec > }`  
+This is the facility whereby dbus arguments are converted into 
+python class instances more complex than the above, and vice versa.
+also any special argument filtering or custom translations can occur.
+        
+If this pair is in the dictionary, processing proceeds as follows:
+            
+First: The argspec keys are searched for an exact match to the dbus/Glib
+format substring that is meant to describe the argument the 
+translation is to deal with. So if the format string that is an exact
+match for the argument (Such as 'au' as 'array of unsigned'),             
+treat the value string as the name of a function which will be then 
+            invoked (if a string) by 
 
-        will cause the given translation specification to be applied to every element
-        of the container.  The resulting argument will be a container of the same
-        sort the argument was.  A tuple if a tuple, a list if a list, a dictionary if a dictionary.
-        And in the case of lists and tuples, in the same order.
-        
-        It is legal to use None as an value argument which will just return as the value the
-        untranslated argument container contents.
-        
-        In the case the argument passed is a dictionary, the above specification will
-        retain the keys unchanged, and apply the named specification to the values only.
-        
-        The entry
-        { "_container_keys" : < another entire per_arg_translation_spec > }
-        Will apply the named guidance to the keys of the dictionary, while applying
-        the "_container" to the values.  If it is not desired to translate the values
-        in this case, omit the "_container" entry.
-        
-        If a container is encountered and the translation specification is anything
-        other than a dictionary, or is a dictionary without either a '_container" or if a dictionary
-        argument "_container_keys",  the system will proceed as if it was a dictionary
-        with the single entry { "_container" : <whatever was there that wasn't a dictionary> }
-        
-        So, if the plan is to translate all the contents of a tuple or list, or all the values
-        in a dictionary, just include the spec for the values.
-        
+`     (eval(name))(argument, argument_index, dbus_format,to_dbus:boolean)`  
 
+and if directly callable: 
+
+`     (name)(argument,argument_index,dbus_format,to_dbus)`  
+
+using the function's return value as the argument value returned to the caller. 
+
+So if the user supplied a function 
+
+`def foo(arg,idx,fmt,direction): `
+    `return str(arg)+" is special"`
+            
+an an argspec dictionary key value pair (along with the _match_function : True pair above):
+            
+`{ 's' , foo } `
+`# or`
+`{ 's', 'foo'}`
+            
+function foo would be called as 
+            
+`foo('string argument',1,'s',True)`  
+
+This, assuming we are dealing with the argument next right from the first.
+and the dbus variable replaced with whatever foo returns.
+
+So in this case, every simple string would have ' is special' added to it
+both on the way to and on the way from dbus.
+            
+Note: The dbus format for a particular argument is just that portion of the
+whole dbus introspection string that is to match that argument. So 'us'
+would apply 'u' to the first argument, and 's' to the second argument.
+            
+If the function can deal with a container, then it can be passed containers
+and match such things as 'au'.  Howvever, it's perfectly legal to use the
+description above to manage containers and if this function call feature
+is specified within a container, each element will be a separate call
+and the format string would be just for that element. 
+
+So in the 'au' case, if called to process the elements of the a (list) container, the
+function would be called for each element in the list and with the format
+guidance 'u'.
+            
+            
+Exactly likewise if going from python to dbus. The argument to foo
+will be the python supplied one, the return value passed to dbus, except
+the to_dbus variable will be false.  However,
+it is good maintainability to be able to write one function that deals with going
+to or from a python class to keep like semantics together.
+            
+Second:
+
+If there is no key in the dictionary matching the dbus introspection 
+string, all the argspec keys are treated as regular expressions, and the
+introspection string is modified to have the argument index as a prefix:
+            
+`str(argument_index)+':'+dbus_introspection_arg_format_substring`
+            
+The system will match the keys against the string as formatted above, stop at the first match and call
+respective function as above. 
+
+So:
+            
+`{ '.*' : 'foo' } `
+
+would convert every return value to the string version in the example above.
+
+If no regular expression matches, an exception is thrown. 
+
+For performance, if there is a choice, it's always preferable to use specific introspection strings the related functions are able to handle.
+            
+Some functions are included and available by default.  Only the value
+below is relevant, the match keys used are possible suggestions only:
+
+`{ '2:u', 'pydbus.to_ipv4_address' } `  
+
+converts unsigned 32 bit byte-swapped integers to
+the python ipaddress.IPv4Address class, only if this is argument index
+2 (third from left).
+
+`{ 'au', pydbus.to_ipv4_network } `  
+
+converts the first unsigned value in the array as
+the network address of an IPv4Network class with prefix length = the second value
+without regard to which argument index this is. 
+
+Other functions are:
+* pydbus.to_ipv6_address  -- converts a byte-swapped byte array to the ipv6 address class.
+* pydbus.to_ipv6_network  -- converts the tuple (byte-swapped byte array address,prefixlength)
+* pydbus.to_ipv6_address_list -- converts [{'prefix':num},{'address':byteswappeduint32},..    to [ IPv6Address, IPV6Address, ... ]
+
+etc.  To see the full list, look in the translations directory in the pybus folder. 
+            
+          
+            
 
      
     Integers used as 'flags': packed collection of booleans and/or smaller integers:
@@ -310,101 +413,3 @@ The pair:
         
     ------------------------------------------------------------------------------------
     
-    So far, there's a way to pass an argument through without change, or optionally, do
-    translation work on it if it is an integer that means something else, or optionally,
-    work on the contents of a list or tuple dictionary values and/or dictionary keys.
-    
-    What if it is something else?  For example, an integer that needs to be
-    packed or unpacked as an internet address? Or some other translation function
-    that can do all it needs to do using one argument?
-    
-    Moving on, in a major shift, if key,value pair: 
-        
-        { '_match_to_function' : True } exists in the translation dictionary
-        
-        all others above are ignored, except {'_name': xxx }
-
-        
-        This is the facility whereby dbus arguments are converted into 
-        python class instances more complex than the above, and vice versa.
-        also any special argument filtering or custom translations can occur.
-        
-        If this pair is in the dictionary, processing proceeds as follows:
-            
-        First: the keys are searched for an exact match to the dbus/Glib
-            format substring that is meant to describe the argument the 
-            translation is to deal with. So if the format string that is an exact
-            match for the argument (Such as 'au' as 'array of unsigned')
-             
-            Treat the value string as the name of a function which will be then 
-            invoked (if a string) by (eval(name))(argument, argument_index, dbus_format,to_dbus:boolean) and
-            if directly callable: (name)(argument,argument_index,dbus_format,to_dbus) using the
-            return value as the argument value returned to the caller. So if the user supplied
-            a function def foo(arg,idx,fmt,direction): return str(arg)+" is special"
-            
-            and a dictionary key value pair:
-            
-            { 's' , foo } or { 's', 'foo'}
-            
-            foo would be called as 
-            
-            foo('string argument',1,'s',True)
-            #assuming we are dealing with the argument next right from the first.
-            and the dbus variable replaced with whatever foo returns.
-            So in this case, every simple string would have ' is special' added to it
-            both on the way to and on the way from dbus.
-            
-            Note: The dbus format for a particular argument is just that portion of the
-            whole dbus introspection string that is to match that argument. So 'us'
-            would apply 'u' to the first argument, and 's' to the second argument.
-            
-            If the function can deal with a container, then it can be passed containers
-            and match such things as 'au'.  Howvever, it's perfectly legal to use the
-            description above to manage containers and if this function call feature
-            is specified within a container, each element will be a separate call
-            and the format string would be just for that element. So in the 'au'
-            case, if called to process the elements of the a (list) container, the
-            function would be called for each element in the list and with the format
-            guidance 'u'.
-            
-            
-            Exactly likewise if going from python to dbus. The argument to foo
-            will be the python supplied one, the return value passed to dbus, except
-            the to_dbus variable will be false.  However,
-            it is good maintainability to be able to write one function that deals with going
-            to or from a python class to keep like semantics together.
-            
-        Second:
-            If there is no key in the dictionary matching the dbus introspection 
-            string, all the keys are treated as regular expressions, and the
-            introspection string is modified to have the argument index as a prefix:
-            
-            str(argument_index)+':'+dbus_introspection_arg_format_substring
-            
-            stopping at the first match and calling that function as above. 
-            So:
-            
-            { '.*' : 'foo' } would convert every return value to the string version
-            in the example above.
-
-            if no regular expression matches, an exception is thrown. 
-            
-            Some functions are included and available by default.  Only the value
-            below is relevant, the match keys used are possible suggestions only:
-
-            { '2:u', 'pydbus.to_ipv4_address' } converts unsigned 32 bit byte-swapped integers to
-                the python ipaddress.IPv4Address class, only if this is argument index
-                2 (third from left).
-
-            { 'au', pydbus.to_ipv4_network } converts the first unsigned value as
-                the network address of an IPv4Network class with prefix length = the second value
-                without regard to which argument index this is. Other functions are:
-                pydbus.to_ipv6_address  -- converts a byte-swapped byte array to the ipv6 address class.
-                pydbus.to_ipv6_network  -- converts the tuple (byte-swapped byte array address,prefixlength)
-                pydbus.to_ipv6_address_list -- converts [{'prefix':num},{'address':byteswappeduint32},...]
-                    to [ IPv6Address, IPV6Address, ... ]
-            etc.  To see the full list, look in the translations directory in the pybus
-            folder. 
-            
-          
-            
