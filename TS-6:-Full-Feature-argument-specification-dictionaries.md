@@ -28,10 +28,9 @@ when the argument specification is a string or list or tuple, just convenience r
    `'what 14 means to me'`  
 
     
-In fact, all the argument specification capabilities written in previous sections
-are translation readability convenience features.  The full capability of the per
+The full capability of the per
 argument translation specification is delivered when using a dictionary as the
-translation guidance argspec, which is described here.  
+translation guidance argspec follows.  
 
 (Recap: An 'argspec' describes what to do with a particular argument position when used as either an argument or a return value for a particular named method, signal or property of a particular key for a specific dbus path e.g. y in bdus_path_object.key_that_object_publishes(x,y,z).
 
