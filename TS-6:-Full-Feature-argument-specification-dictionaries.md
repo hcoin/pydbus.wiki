@@ -1,7 +1,7 @@
 ## Argument Specification Guidance Dictionaries
       
 The previous sections documented argument specification capabilities available
-when the argument specification is a string or list or tuple.  So when it is:
+when the argument specification is a string or list or tuple, just convenience readability shorthand for the full specification here.  Provided by the shorthand when the specification is:
 
 1. A string: names the variable position, so that  
    `myclass.x = 234`  
@@ -37,7 +37,7 @@ translation guidance argspec, which is described here.
 
 The following dictionary specification outlines all available translation options.  There are many further convenience and readability features, not least using the same argspec for setting and reading properties, and for method arguments which return values of the same sort. The details follow.
 
-The general form of the dictionary argspec is:
+**The general form of the dictionary argspec is:**
 
 `dictionary_argspec = { \<directive name\> : \<directive setting\> , ...`  
                        `#Then one of the following two styles:`  
