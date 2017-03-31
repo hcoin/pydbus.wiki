@@ -33,45 +33,6 @@ top_spec:
 
 dbus_key_spec:
 
- but in two parts,
-one for what to do when going from python to dbus, and another for when 
-going from dbus to python.  Most users understand a signal would only be
-going from dbus to python.  But those publishing dbus servers understand
-signals as only going from python to dbus.  So that's why there's both 
-capabilities in all three cases.  While all these keys exist and
-can define different dictionaries, it is often the case the same dictionary
-used for both to and from works for properties, and any keys that have
-signals or methods that require or return the same argument types and
-order.
-
-The values of
-the dictionary understood by the base version of the translation routines are:
-
-{ 'method_py_to_dbus': to_dbus_dict_described_below,
-  #used when calling a method or publishing a reply
-
-  'method_dbus_to_py': from_dbus_dict_described_below,
-  #used to process method return values or accept published method arguments
-
-  'signal_dbus_to_py': from_dbus_dict_described_below,
-  #used to accept information when receiving a signal
-
-  'signal_py_to_dbus': to_dbus_dict_described_below,  
-  #used when sending a published signal
-  
-  'property': property_dbus_dict_describied_below
-  #used both for setting and reading a property
-  }
-
-Note: In the rare case there is a need for a different spec for when
-getting and another for setting a property, the keys: property_dbus_to_py
-and property_py_to_dbus can be specified, and if so, they override any
-value set in property.
-
-If any of the above are not members of the translation dictionary, then the
-arguments passed to/from the dbus should any of the associated events occur are
-unchanged, they are as they would be if no translation capability existed. 
-Any other key/value pairs are ignored, but may be used in the future.
 
 The above is implemented in the __init__ code in PydbusCPythonTranslator 
 
