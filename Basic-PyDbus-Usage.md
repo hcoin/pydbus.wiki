@@ -1,4 +1,7 @@
 ### Getting Started:
+
+Those new to this package should start with [Goal, Rationale and Use Cases](https://github.com/hcoin/pydbus/wiki/Goal,-Rationale-&-Use-Cases-(First-visit%3F-Start-here.))
+
 The project of 'native python' access to dbus services begins with reading through the pydbus translation specification in the file whose name is the D-Bus service path of interest in the PyDBus translations sub folder.  How to reference that file and begin using that file in programs is described here.
 
 Pydbus allows for a translation structure for each dbus service
