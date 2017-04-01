@@ -1,4 +1,16 @@
-Welcome to the pydbus wiki!
+Pydbus with translation enabled:  
+
+>`       dbuspath_object.method_name(myClassObject)`  
+`       print(myClassObject.y)`  
+`       >>> 'Updated_y'`   
+
+Pydbus without translation:
+
+>`        myclass.x, myclass.y = dbuspath_object.method_name(helper(myClassObject.x),lookup_number[myClassObject.y].byteswap())`  
+        `print(str(myClassObject.y))`  
+`        >>> 14`
+
+
 
 When using PyDbus, if you enable a translation dictionary for a dbus path that describes anything special about it, all the dbus-specific issues
 are invisibly managed so well it's very hard to tell the difference between a
