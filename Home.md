@@ -1,6 +1,6 @@
 Welcome to the pydbus wiki!
 
-When using PyDbus, if you enable a dictionary for a dbus path that describes anything special about it, all the dbus-specific issues
+When using PyDbus, if you enable a translation dictionary for a dbus path that describes anything special about it, all the dbus-specific issues
 are invisibly managed so well it's very hard to tell the difference between a
 python method, property or signal written from the ground up in python vs. one
 handled by a partner over the dbus. Given a well written translation spec, hopefully distributed freely in the pydbus translations directory for widely used packages, 
