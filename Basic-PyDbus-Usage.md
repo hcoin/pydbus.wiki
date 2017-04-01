@@ -15,7 +15,7 @@ The translation guidance specification file will either be documented and readab
 If your need is met by the roster below, you might be able to skip everything to do with pythonic translation files. It's worth a check.  
 
 
-* D-Bus services expressed as properties that accept/return a format fixed not at call time but when programming.
+* D-Bus services that all accept/return a format fixed not at call time but when programming.
 * Signals and methods would not benefit from named arguments, they use only positional arguments.
 * Only make calls to D-Bus methods or publish signals that do not permit variant arguments (arguments whose format is specified at call time --whether or not it's known at programming time how it will be used.)
 * Do not use integers for anything other than amounts.  Not describing a state or condition forcing the user to maintain information about what each number 'means'.
