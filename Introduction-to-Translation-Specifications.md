@@ -2,7 +2,7 @@ _This document assumes you are familiar with ['Basic Python D-Bus Usage'](https:
 
 # The Translation Guidance Specification
 
-Each dbus path in need of translation guidance in order to appear as though the service was written in python to begin with associates the dbus path name to a translation structure.  Whether that structure is passed as a parameter when access to the dbus path is first requested, or fetched from the translations pydbus subfolder, the structure specification is the same. 
+Each dbus path in need of translation guidance to appear as though the service was written in python to begin with associates the dbus path name to a translation structure.  Whether that structure is passed as a parameter when access to the dbus path is first requested, or fetched from the translations pydbus subfolder, the structure specification is the same. 
 
 ### Advantages of file-based translation guidance specs.
 If the dbus service in question has components that require the use of the "_match_function" facility (usually calling user or library functions to contain several arguments in one python class instance), using a file based system encourages a good practice: including the functions the particular specification needs with the spec itself.  It's a good idea whenever possible if only for maintainability.  **Beyond the python code in the spec, that file is understood by all pydbus users to be the one place everything there is to know about understanding that service in the python context may be found.** 
