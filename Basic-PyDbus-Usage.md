@@ -10,7 +10,7 @@ structure is a dictionary describing everything necessary to express the dbus se
 
 If no such file is found, then either the native pydbus untranslated system was enough to make the service appear as if it was written in python in the first place, or there is no translation spec as yet for that service.  Writing a translation specification often can be a short effort, look a few of them over then read [Introduction To Translation Specifications](https://github.com/hcoin/pydbus/wiki/Introduction-to-Translation-Specifications). If you write one, and it is for a published dbus service, consider submitting it here for publication so everyone can use it.
 
-The translation guidance specification file will either be documented and readable enough to be complete for that service, or it may be very minimally documented, noting only those details needed to understand the typical D-Bus server specifications from a PyDBus standpoint.  From there, read through this "Basic PyDBus Usage" and that should be enough to succeed.
+The translation guidance specification file will either be documented and readable enough to be complete for that service.  A minimally documented file will still contain everything necessary to understand the published d-bus specification from the python perspective.  From there, read through this "Basic PyDBus Usage" and that should be enough to succeed.
 
 If your need is met by the roster below, you might be able to skip everything to do with pythonic translation files. It's worth a check.  
 
