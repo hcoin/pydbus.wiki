@@ -2,9 +2,9 @@
 
 Those new to this package should start with [Goal, Rationale and Use Cases](https://github.com/hcoin/pydbus/wiki/Goal,-Rationale-&-Use-Cases-(First-visit%3F-Start-here.))
 
-Experienced pydbus users: this version of pydbus is backward compatible if translation services are not enabled. [Jump to differences](#Differences)
+_Experienced pydbus users: this version of pydbus is backward compatible if translation services are not enabled. [Jump to differences](#Differences)_
 
-The project of 'native python' access to dbus services begins with reading through the pydbus translation specification in the file whose name is the D-Bus service path of interest in the PyDBus translations sub folder.  How to reference that file and begin using that file in programs is described here.
+The project of 'native python' access to a dbus service begins with reading through the pydbus translation specification in the file whose name is the D-Bus service path of interest in the PyDBus translations sub folder.  How to reference that file and begin using that file in programs is described here.
 
 Pydbus allows for a translation structure for each dbus service
 string, e.g. 'org.freedesktop.NetworkManager.Device'.  Each translation
@@ -52,7 +52,7 @@ Generally speaking:
 `>>>print(proxy_for_dbus_object.MyProperty)  #read the property.  `  
 `Red  `  
 
-* If a dbus service publishes a method (function) called MyFunction continuing the example above and the translation spec supports named arguments:
+* If a dbus service publishes a method (function) called MyFunction continuing the example above and the translation spec supports named arguments, there are three options: passing one object instance and both extracting arguments and setting return values from object attributes whose names are in the translation specification, or using typical python named arguments
 
 `>>>object_instance = ClassICareAbout()  `  
 `#...  `  
@@ -110,8 +110,8 @@ Generally speaking:
 
 ##  Other Pydbus differences when translation services are active
 <a name="Differences"></a>
-###  The 'timeout' named argument in pydbus's get function is deprecated, replaced by "_pydbus_timeout"
-The translation services enabled named arguments in dbus operations.  'timeout' is a popular name for a named argument for dbus services, and as such should not be claimed by pydbus.  The facility to wait for dbus services to reply only for a fixed amount of time is now "_pydbus_timeout".   The new phrase is recognized whether or not translation operations are chosen.  For backward compatibility, 'timeout' retains its old meaning only when translation service are not engaged.
+###  The 'timeout' named argument in pydbus's method and signal functions is deprecated, replaced by "_pydbus_timeout"
+The translation services enabled named arguments in dbus operations.  The named argument 'timeout' is a popular name for a named argument for dbus services, and as such should not be claimed by pydbus.  The facility to wait for dbus services to reply only for a fixed amount of time is now "_pydbus_timeout".   The new phrase is recognized whether or not translation operations are chosen.  For backward compatibility, 'timeout' retains its old meaning only when translation service are not engaged.
 
 
  
