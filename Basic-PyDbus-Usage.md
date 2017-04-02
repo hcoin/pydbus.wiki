@@ -2,6 +2,8 @@
 
 Those new to this package should start with [Goal, Rationale and Use Cases](https://github.com/hcoin/pydbus/wiki/Goal,-Rationale-&-Use-Cases-(First-visit%3F-Start-here.))
 
+Experienced pydbus users: this version of pydbus is backward compatible if translation services are not enabled. [Jump to differences](#Differences)
+
 The project of 'native python' access to dbus services begins with reading through the pydbus translation specification in the file whose name is the D-Bus service path of interest in the PyDBus translations sub folder.  How to reference that file and begin using that file in programs is described here.
 
 Pydbus allows for a translation structure for each dbus service
@@ -104,6 +106,15 @@ Generally speaking:
 `nm_trans=bus.get(NM_DBUS_INTERFACE,'Devices/0',translation_spec=PydbusNetworkManagerSpec)[NM_DBUS_INTERFACE_DEVICE]`    
 `print(str(nm_trans.Capabilities) + ", "+str(nm_trans.DeviceType))  `  
 `#('NM_SUPPORTED', 'CARRIER_DETECT', 'IS_SOFTWARE'), GENERIC  `  
+
+
+##  Other Pydbus differences when translation services are active
+<a name="Differences"></a>
+###  The 'timeout' named argument in pydbus's get function is deprecated, replaced by "_pydbus_timeout"
+The translation services enabled named arguments in dbus operations.  'timeout' is a popular name for a named argument for dbus services, and as such should not be claimed by pydbus.  The facility to wait for dbus services to reply only for a fixed amount of time is now "_pydbus_timeout".   The new phrase is recognized whether or not translation operations are chosen.  For backward compatibility, 'timeout' retains its old meaning only when translation service are not engaged.
+
+
+ 
 
 * As ever:
 
