@@ -2,7 +2,7 @@ The original PyDBus author, Linus Lewandowski, wrote this package's aim as a sen
 
 Such a package for the D-Bus system, (which passes structured messages including the message's format between  entirely independent processes to provide well described services), would include the ability to: 
 
-* name arguments in methods and signals as well as 'C style' position sensitive argument lists.  The first pydbus allowed:
+* name arguments in methods and signals as well as 'C style' position sensitive argument lists.  The first pydbus allowed:  
     `a,b = dbuspath.method(b,c,False)`
 
     to that, we add:  
@@ -11,13 +11,13 @@ Such a package for the D-Bus system, (which passes structured messages including
     and    
     `myarg = { 'this' : c , 'that' : b }`  
     `dbuspath.method(myarg)`  
-    `print(myarg['new_key_was_a'] + ' updated: ' + myarg['this'] + ' ' + myarg['that'])`  
+    `print(myarg['new_key_was_a'] + ' updated: ' + myarg['that'] + ' ' + myarg['this'])`  
 
     and  
     `myarg.this = c`  
     `myarg.that = b`  
     `dbuspath.method(myarg)`  
-    `print(myarg.new_attrib_was_a + ' updated: ' + myarg.this + ' ' + myarg.that)`  
+    `print(myarg.new_attrib_was_a + ' updated: ' + myarg.that + ' ' + myarg.this)`  
     
 * exchange typical standard library and other class instances as such, that is: not forcing each user to write custom code to pick out and reformat attributes into the data format, argument position order the messaging system understands. i.e for an object 'myobject' that has attributes this, that and whatnot:
 
