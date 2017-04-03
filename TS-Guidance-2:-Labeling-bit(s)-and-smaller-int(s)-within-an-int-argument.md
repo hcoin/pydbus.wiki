@@ -16,9 +16,9 @@ No matter the format requested when processing from dbus to python, all of these
 * None:  A zero will be sent over the dbus.
 * True/False:  Looks for the labels 'True' and 'False' (case insensitive) in the guidance. If there are none, it is sent as is.  If there's a match, the related value is set.
 * A single int where the guidance defines only one thing: a single int bit-shifting definition.  The result bits will be computed per the definition and those sent.  If no such guidance is in the definition, the int itself will be sent as-is.  If more than one match is found in the guidance, an exception is thrown.
-* A simple string that is mapped to a true/match value in the guidance. The associated value will be sent over the dbus.  All other bits will be zero. An exception is thrown if the string matches nothing.
-* A dictionary: The keys are the labels defined in the guidance, the values processed through the matching guidance to build the dbus result using the values.  Labels specified in the guidance but not included in the dictionary have no affect on the result.
-* A list or tuple:  Any string list member is processed as if the tuple ('string', True). The only other allowed members are tuples or lists with at least one element, usually two.  It is processed as if a dictionary where (key , value) is { key , value }.  If there is only one value, True/1 is used for the second.
+* A simple string that is mapped to a true/match value in the guidance. The associated value will be sent over the dbus.  All other bits will be zero. An exception is thrown if the string matches nothing.  Not case sensitive.
+* A dictionary: The keys are the labels defined in the guidance, the values processed through the matching guidance to build the dbus result using the values.  Labels specified in the guidance but not included in the dictionary have no affect on the result.  Not case sensitive.
+* A list or tuple:  Any string list member is processed as if the tuple ('string', True). The only other allowed members are tuples or lists with at least one element, usually two.  It is processed as if a dictionary where (key , value) is { key , value }.  If there is only one value, True/1 is used for the second.  Not case sensitive.
 
 The DBus value sent is the result of 'oring' together the results of matching the arguments above to the guidance defined below.
 
