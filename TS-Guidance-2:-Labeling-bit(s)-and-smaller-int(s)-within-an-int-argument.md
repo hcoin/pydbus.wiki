@@ -14,7 +14,7 @@ This documentation has four sections: Argument formats going from Python to Dbus
 No matter the format requested when processing from dbus to python, all of these formats from python to dbus are always valid. Any string matching in the python to dbus direction is not case sensitive.  If a dbus client, this direction applies to arguments in method calls (not returns), and setting properties.
 
 * None:  A zero will be sent over the dbus.
-* True/False:  The value is plugged in to the single allowed non-mini-integer entry in the guidance.  If no such entry exists, it is sent as is. If more than one entry in the guidance could match, an exception is thrown.
+* True/False:  Looks for the labels 'True' and 'False' (case insensitive) in the guidance. If there are none, it is sent as is.  If there's a match, the related value is set.
 * A single int where the guidance defines only one thing: a single int bit-shifting definition.  The result bits will be computed per the definition and those sent.  If no such guidance is in the definition, the int itself will be sent as-is.  If more than one match is found in the guidance, an exception is thrown.
 * A simple string that is mapped to a true/match value in the guidance. The associated value will be sent over the dbus.  All other bits will be zero. An exception is thrown if the string matches nothing.
 * A dictionary: The keys are the labels defined in the guidance, the values processed through the matching guidance to build the dbus result using the values.  Labels specified in the guidance but not included in the dictionary have no affect on the result.
