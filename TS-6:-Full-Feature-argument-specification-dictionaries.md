@@ -16,6 +16,24 @@ when the argument specification is a string or list or tuple, just convenience r
    `myclass.data['z']=890`  
    `path_object.method(myclass.data)`  
 
+    Or, almost equivalently:
+
+    `path_object.method(x=234,y=456,z=890)`
+
+    The presence of any keyword argument changes the argument style
+    from a single dictionary to the python keyword style argument list.
+
+    **However: Whereas in the single dictionary argument case, if a translation spec gives an**
+    **argument position the same name on the call and return side, the entry**
+    **in the dictionary passed will be updated.  That is not available when**
+    **using the keyword style.**
+
+    The point of these two possibilities (and the attribute based possibility below)
+    is:
+
+    1. To offer the typical 'python' suite of argument passing styles, but also:
+    1. Give the translation writer the ability to provide a python class that tightly integrates one or more related dbus services.  By carefully choosing matching names for method call and return arguments, a 'call by reference' capability is simulated. 
+
 1. A list or tuple:  for integers that 'stand for' something else so that  
    `myclass.property = lookup_number_for['all good']  `  
    `print(myclass.property2)  `  
