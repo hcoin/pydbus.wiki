@@ -251,12 +251,13 @@ Some may notice there is no facility to operate on the keys and values as a pair
 
 **Convenience and Readability Feature:**
 
-At a level the translation writer expects a container argument (tuple, list, dict) to appear for translation, and the argument specification at that point is one of the convenience shorthand features described at the top of this document, the translator will act as though:
+At a level the translation writer expects a container argument (tuple, list, dict) to appear for translation, and the argument specification at that point expects an integer to 'stand for' some other meaning (usually a string),  the translator will act as though:
 
      `{ "_container" : <whatever was there that wasn't a dictionary> }`
 
 was written.  That is, the shorthand will be applied to each member of a list or tuple, and the values if a dictionary.  So, if the plan is to translate all the contents of a tuple or list, or all the values
-        in a dictionary, just include the spec for the values.
+        in a dictionary, just include the spec for the values.  Note: the integer to label mapping applies
+only one level, to the members of the immediate container which the dbus expects to be an integer and the python side an equivalent label (usually string), not further containers.  If the same mapping is used in more than one place in a specification, then define it outside the translation structure then use that variable name as the value of the related container arguments.
 
 ### Wrapping it up
 
