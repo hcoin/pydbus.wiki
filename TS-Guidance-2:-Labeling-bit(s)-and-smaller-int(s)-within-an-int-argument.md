@@ -106,7 +106,7 @@ just as does the system that matches a whole integer to a label.  However, the d
 
 Below are several options below like { 'special name', value } which if non False, changes the behavior described above.
 
-`{ (-1,0) , 'name for all_bits_off' }`  
+`{ (-1,0) , 'your name for all_bits_off' }`  
 
 * This special pair does what it seems to do, with one extra fact, as follows:
 * To dbus: no changes to the dbus outbound value.
