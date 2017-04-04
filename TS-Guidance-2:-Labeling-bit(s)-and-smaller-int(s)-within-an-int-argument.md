@@ -55,6 +55,7 @@ either one can be used whether going to or from dbus. This the same as the syste
 * Typical use: When 'this is off' needs its own name, beyond just the absence of 'this is on' in the match list, i.e. `{ (0,1), 'this is on' }, { (1,0), 'this is off' }`
 * Also used when the presence of a zero bit voids the meaning of another, i.e.: { (0x0,0x3) , "fan high" }, { (0x1, 0x2 ) , "fan low" }, { (0x2, None ) , "fan off" } , { (0x3, 0, 0, "fan on" ) } so when 0x2 is off, 0x1 is a 'don't care', it can be 0 or 1 from dbus.  
 * Note: If when going to dbus the 'don't care' bit needs to be a 1, then the 'todbus' and 'fromdbus' versions of the argument guidance need to be different: same labels, but with { (0x2,1), 'power off' } for the todbus side.
+* Common Mistake:  (1,0) means 'bit position zero must be off, don't care about the others' whereas (-1,0) means 'all bits must be zero'
 
 `{ \<number\>, ('labelfor0','labelfor1', ..) }`
 * From dbus: In short: make a 'mini integer'. Use the 1 bits in number to define the desired bit positions in the mini-int. Collect those bits in order from the dbus value, use the smaller int result as an index to the label list, add the matching value to the list of matches.  Also, the non-zero bits in number need not be consecutive.
