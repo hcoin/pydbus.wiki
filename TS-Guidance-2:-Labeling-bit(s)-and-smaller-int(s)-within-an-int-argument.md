@@ -57,8 +57,8 @@ either one can be used whether going to or from dbus. This the same as the syste
 * Note: If when going to dbus the 'don't care' bit needs to be a 1, then the 'todbus' and 'fromdbus' versions of the argument guidance need to be different: same labels, but with { (0x2,1), 'power off' } for the todbus side.
 * Common Mistakes: A bit test line appears among the true results when the result of the test is true, which may or may not be the same as the bits named being.  So:
      (0,0) is always true, it means 'don't care what's off, and don't care what's on'.  
-     (1,0) means 'Report True/math only when bit position zero is off, don't care about the others'  
-     (-1,0) means 'Report True/math when all bits are zero'  
+     (1,0) means 'Report True/match only when bit position zero is off, don't care about the others'  
+     (-1,0) means 'Report True/match when all bits are zero'  
      1 appears in the 'True' results when bit 1 is on, don't care about the others.  
      If the list is { (1,0) : 'bit zero off", 1 : 'bit zero on' } then one or the other will always
      be among the results, and if showing all the true/false values of results, the will both be among them.
