@@ -55,7 +55,7 @@ either one can be used whether going to or from dbus. This the same as the syste
 * Typical use: When 'this is off' needs its own name, beyond just the absence of 'this is on' in the match list, i.e. `{ (0,1), 'this is on' }, { (1,0), 'this is off' }`
 * Also used when the presence of a zero bit voids the meaning of another, i.e.: { (0x0,0x3) , "fan high" }, { (0x1, 0x2 ) , "fan low" }, { (0x2, None ) , "fan off" } , { (0x3, 0, 0, "fan on" ) } so when 0x2 is off, 0x1 is a 'don't care', it can be 0 or 1 from dbus.  
 * Note: If when going to dbus the 'don't care' bit needs to be a 1, then the 'todbus' and 'fromdbus' versions of the argument guidance need to be different: same labels, but with { (0x2,1), 'power off' } for the todbus side.
-* Common Mistakes: A bit test line appears among the true results when the result of the test is true, which may or may not be the same as the bits named being.  So:
+* Common Mistakes: A bit test line appears among the true results when the result of the test is true, which may or may not be the same as the bits named being on.  So:
      (0,0) is always true, it means 'don't care what's off, and don't care what's on'.  
      (1,0) means 'Report True/match only when bit position zero is off, don't care about the others'  
      (-1,0) means 'Report True/match when all bits are zero'  
