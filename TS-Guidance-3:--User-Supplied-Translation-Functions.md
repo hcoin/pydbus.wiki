@@ -34,7 +34,7 @@ match for the argument (Such as 'au' as 'array of unsigned'),
 treat the value string as either a directly callable function, or: if not callable, then 
 a tuple of strings like ('the module to import','the callable function in it')
 
-`     So:  { ".*", ('import_module_argument','function in that module to call')}`
+`     So:  { "au", ('import_module_argument','function to deal with au')}`
 
 and if directly callable: 
 
@@ -90,7 +90,7 @@ If there is no key in the dictionary matching the dbus introspection
 string, all the argspec keys are treated as regular expressions, and the
 introspection string is modified to have the argument index as a prefix:
             
-`str(argument_index)+':'+dbus_introspection_arg_format_substring`
+`str(argument_index)+':'+dbus_introspection_arg_format_substring`  
             
 The system will match the keys against the string as formatted above, stop at the first match and call
 respective function as above. 
