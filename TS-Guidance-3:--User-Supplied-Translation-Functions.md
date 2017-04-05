@@ -31,10 +31,10 @@ First: The argspec keys are searched for an exact match to the dbus/Glib
 format substring that is meant to describe the argument the 
 translation is to deal with. So if the format string that is an exact
 match for the argument (Such as 'au' as 'array of unsigned'),             
-treat the value string as the name of a function which will be then 
-            invoked (if a string) by 
+treat the value string as either a directly callable function, or: if not callable, then 
+a tuple of strings like ('the module to import','the callable function in it')
 
-`     (eval(name))(argument, argument_index, dbus_format,to_dbus:boolean)`  
+`     So:  { ".*", ('import_module_argument','function in that module to call')}`
 
 and if directly callable: 
 
@@ -51,7 +51,7 @@ an an argspec dictionary key value pair (along with the _match_function : True p
             
 `{ 's' , foo } `
 `# or`
-`{ 's', 'foo'}`
+`{ 's', ('module_with_foo','foo'}`
             
 function foo would be called as 
             
@@ -95,9 +95,15 @@ introspection string is modified to have the argument index as a prefix:
 The system will match the keys against the string as formatted above, stop at the first match and call
 respective function as above. 
 
-So:
-            
-`{ '.*' : 'foo' } `
+So:  
+`translation_spec = { 'dbus_path_key_name' : { method_py_to_dbus :            `  
+                         `'simplematchfunction' :`  
+                            `{ 'method_dbus_to_py' :`  
+                                `{  0 :`  
+                                    `{`  
+                                    `"_match_to_function" : True,`  
+                                    `".*" : ('my.module.to.import.with.foo','foo')`  
+                                    `}}}}}`  
 
 would convert every return value to the string version in the example above.
 
@@ -108,7 +114,7 @@ For performance, if there is a choice, it's always preferable to use specific in
 Some functions are included and available by default.  Only the value
 below is relevant, the match keys used are possible suggestions only:
 
-`{ '2:u', 'pydbus.to_ipv4_address' } `  
+`{ '2:u', pydbus.to_ipv4_address } `  
 
 converts unsigned 32 bit byte-swapped integers to
 the python ipaddress.IPv4Address class, only if this is argument index
