@@ -1,7 +1,7 @@
 **Guidance Item: { '_variant_expansion' : \<vinfo\> [,\<vinfo\>]\* }**  
 *Where*   
 **\<vinfo\> ::  \<guidance\>[/\<guidance\>]\*[.<repeated tail>]  and**  
-**\<guidance\>:: 'an introspection string with no variants'**
+**\<guidance\>:: 'an introspection string with no variants'**  
 **\<repeated tail>:: 'a convenience, appends 'repeated tail' to each guidance'**
 
 ## Typical Use: Specify all possible argument formats to accept for a 'v' in an introspection string when going from Python to DBus 
