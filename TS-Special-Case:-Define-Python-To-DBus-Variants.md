@@ -1,8 +1,8 @@
 **Guidance Item: { '_variant_expansion' : \<vinfo\> [,\<vinfo\>]\* }**  
 *Where*   
-**\<vinfo\> ::  \<guidance\>[/\<guidance\>]\*  and**  
+**\<vinfo\> ::  \<guidance\>[/\<guidance\>]\*[.<repeated tail>]  and**  
 **\<guidance\>:: 'an introspection string with no variants'**
-
+**\<repeated tail>:: 'a convenience, appends 'repeated tail' to each guidance'**
 
 ## Typical Use: Specify all possible argument formats to accept for a 'v' in an introspection string when going from Python to DBus 
     
@@ -144,3 +144,5 @@ If a \<vinfo\> is empty, e.g. ',i' the first variant would
 get the default parsing above (functions would see v::),
 the second would parse a signed integer and convert it
 to variants containing an int.
+
+Last, just as a convenience,  instead of writing axyz/bxyx  the same can be written a/b.xyz
