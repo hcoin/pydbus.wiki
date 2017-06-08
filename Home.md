@@ -25,3 +25,6 @@ First time users, start with [Goal, Rationale and Use Cases](https://github.com/
 To use a ready-to-go translation to access a pydbus partner, read [Basic PyDBus Usage](https://github.com/hcoin/pydbus/wiki/Basic-PyDbus-Usage)
 
 To write a translation specification for a dbus path, start with [Introduction To Translation Specifications](https://github.com/hcoin/pydbus/wiki/Introduction-to-Translation-Specifications)
+
+See [status.txt] (https://github.com/hcoin/pydbus/status.txt) for development plans and status information.
+
