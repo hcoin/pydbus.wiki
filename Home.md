@@ -26,5 +26,5 @@ To use a ready-to-go translation to access a pydbus partner, read [Basic PyDBus 
 
 To write a translation specification for a dbus path, start with [Introduction To Translation Specifications](https://github.com/hcoin/pydbus/wiki/Introduction-to-Translation-Specifications)
 
-See [status.txt](https://github.com/hcoin/pydbus/status.txt) for development plans and status information.
+See [status.txt](https://github.com/hcoin/pydbus/blob/master/status.txt) for development plans and status information.
 
